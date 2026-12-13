@@ -165,6 +165,26 @@ Diseñada para mantenerse abierta junto a Diablo IV sin restarte FPS, incluso en
 
 ---
 
+## 📱 Instalación en Android (Tablet / Móvil)
+
+Sanctuary Codex también se puede ejecutar en **Android 8.0+ (SDK 26)** mediante una versión compilada con Capacitor + ML Kit OCR.
+
+### Requisitos del dispositivo
+- **Android 8.0 Oreo o superior** (API 26+)
+- **Cámara** (para el escáner de objetos con ML Kit OCR)
+- Permiso de **"Instalar aplicaciones de orígenes desconocidos"** activado
+
+### Cómo instalar el APK debug
+1. Ve al **[Último Release en GitHub](https://github.com/snolls/Sanctuary-Codex/releases/latest)**.
+2. Descarga el archivo **`app-debug.apk`** (o el APK firmado disponible).
+3. Transfiérelo a tu tablet o móvil (USB, Bluetooth, Google Drive, etc.).
+4. Abre el archivo `.apk` y pulsa **Instalar**.
+5. Abre **Sanctuary Codex** y concede los permisos de cámara cuando se soliciten.
+
+> **Nota:** Esta es una versión debug. Para uso diario en producción, espera el APK firmado (release) en futuros releases.
+
+---
+
 ## 🛡️ Seguridad y Verificación (VirusTotal / SHA-256)
 
 - **Código abierto y transparente**: puedes revisar el código fuente completo de la aplicación directamente en este repositorio.
@@ -227,6 +247,22 @@ npm run build
 
 # Generar instalador local en release/
 npm run dist
+
+### Build Android (Capacitor + ML Kit OCR)
+
+```bash
+# Construir assets web
+npm run build:web
+
+# Sincronizar con proyecto Android
+npx cap sync android
+
+# Compilar APK debug (requiere Java 17+ y Android SDK)
+cd android
+./gradlew.bat assembleDebug
+
+# El APK se genera en:
+# android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ---
