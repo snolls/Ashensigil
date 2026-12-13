@@ -5,7 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.AsyncTask;
 import androidx.core.content.FileProvider;
-import com.getcapacitor.NativePlugin;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import java.io.File;
@@ -14,7 +15,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-@NativePlugin()
+@CapacitorPlugin()
 public class ApkUpdaterPlugin extends Plugin {
 
     @PluginMethod()

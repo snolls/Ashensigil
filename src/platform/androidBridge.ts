@@ -375,7 +375,7 @@ export async function ensureCrossPlatformApi(): Promise<void> {
         if (isNative) {
           // Descargar e instalar automáticamente usando el plugin nativo
           await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
-          updateState = { ...updateState, status: 'installed', error: undefined };
+          updateState = { ...updateState, status: 'installed' as AppUpdateState['status'], error: undefined };
         } else {
           window.open(targetUrl, '_blank', 'noopener,noreferrer');
           updateState = { ...updateState, status: 'available', error: undefined };

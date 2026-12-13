@@ -171,6 +171,49 @@ function parseD4Number(raw: string): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
+/** Common Windows Media OCR digit confusions -> try substitutions when a number looks corrupted */
+const OCR_DIGIT_MAP: Record<string, string[]> = {
+  '0': ['O', 'o', 'Q', 'D', '°'],
+  '1': ['l', 'I', '|', '7', '/'],
+  '2': ['Z', 'z'],
+  '5': ['S', 's'],
+  '6': ['8', 'G', 'b'],
+  '8': ['6', 'B', 'S'],
+  '9': ['g', 'q', '4'],
+};
+
+/** Generate OCR-corrected variants of a numeric string by swapping commonly-confused digits */
+function ocrDigitVariants(raw: string): string[] {
+  const variants: string[] = [raw];
+  let current = [raw];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const subs = OCR_DIGIT_MAP[ch];
+    if (!subs) continue;
+    const next: string[] = [];
+    for (const cur of current) {
+      for (const sub of subs) {
+        next.push(cur.slice(0, i) + sub + cur.slice(i + 1));
+      }
+    }
+    variants.push(...next);
+    current = next;
+  }
+  return variants;
+}
+
+/** Parse a number with OCR digit-confusion fallback. Returns the first valid parse, preferring the original. */
+function parseD4NumberOcrSafe(raw: string): number | null {
+  const direct = parseD4Number(raw);
+  if (direct !== null) return direct;
+  // Try OCR-corrected variants
+  for (const variant of ocrDigitVariants(raw)) {
+    const parsed = parseD4Number(variant);
+    if (parsed !== null) return parsed;
+  }
+  return null;
+}
+
 interface UpgradeScaleContext {
   quality: number | null;
   masterworkRank: number | null;
@@ -233,8 +276,8 @@ function extractRollFromLine(line: string, upgradeCtx?: UpgradeScaleContext): Pa
     /[\[\({]\s*([\d.,]+)\s*(?:[-–—]|\s+)\s*([\d.,]+)\s*%/.exec(cleanedLine);
   if (!rangeMatch) return undefined;
 
-  const min = parseD4Number(rangeMatch[1]);
-  let max = parseD4Number(rangeMatch[2]);
+  const min = parseD4NumberOcrSafe(rangeMatch[1]);
+  let max = parseD4NumberOcrSafe(rangeMatch[2]);
   if (min === null || max === null) return undefined;
 
   const beforeRange = cleanedLine.slice(0, rangeMatch.index);
@@ -244,7 +287,7 @@ function extractRollFromLine(line: string, upgradeCtx?: UpgradeScaleContext): Pa
   // If max looks corrupted by trailing OCR '1' (e.g. [83 - 991] -> 991, [7 - 101% -> 101, [12 - 201% -> 201), recover max
   const rawMaxStr = rangeMatch[2];
   if (rawMaxStr.endsWith('1') && rawMaxStr.length >= 2 && max > min * 4.5) {
-    const trimmedMax = parseD4Number(rawMaxStr.slice(0, -1));
+    const trimmedMax = parseD4NumberOcrSafe(rawMaxStr.slice(0, -1));
     if (trimmedMax !== null && trimmedMax >= min) {
       max = trimmedMax;
     }
@@ -271,13 +314,23 @@ function extractRollFromLine(line: string, upgradeCtx?: UpgradeScaleContext): Pa
   let value: number | null = null;
   for (let i = valMatches.length - 1; i >= 0; i--) {
     const rawToken = valMatches[i][1];
-    let cand = parseD4Number(rawToken);
+    let cand = parseD4NumberOcrSafe(rawToken);
     if (cand === null) continue;
     // Handle OCR reading "+113" as "4113" when leading '4' is misread '+'
     if (cand > max * maxAllowedMult && rawToken.startsWith('4') && rawToken.length >= 3) {
-      const stripped = parseD4Number(rawToken.slice(1));
+      const stripped = parseD4NumberOcrSafe(rawToken.slice(1));
       if (stripped !== null && stripped >= min * 0.85 && stripped <= max * maxAllowedMult) {
         cand = stripped;
+      }
+    }
+    // OCR digit-confusion recovery: if cand is outside [min*0.85, max*maxAllowedMult], try digit-substitution variants
+    if ((cand < min * 0.85 || cand > max * maxAllowedMult)) {
+      for (const variant of ocrDigitVariants(rawToken)) {
+        const v = parseD4NumberOcrSafe(variant);
+        if (v !== null && v >= min * 0.85 && v <= max * maxAllowedMult) {
+          cand = v;
+          break;
+        }
       }
     }
     if (cand >= min * 0.85 && cand <= max * maxAllowedMult) {
@@ -1015,7 +1068,7 @@ export function parseOcrTooltipText(rawText: string): ParsedScannedItem {
     if (af.isTempered || af.isHoradric) continue;
     const hasNoBracket = !/[\[\({]\s*[\d.,]+\s*[-–—]/.test(af.text);
     const numMatch = /[+x×]?\s*([\d.,]+)\s*%?/.exec(af.text);
-    const numVal = numMatch ? parseD4Number(numMatch[1]) : null;
+    const numVal = numMatch ? parseD4NumberOcrSafe(numMatch[1]) : null;
     if (
       (af.isGreaterHint || (canInferGreaterAffix && hasNoBracket && !af.roll)) &&
       numVal !== null &&
@@ -2092,14 +2145,15 @@ export function compareHeadToHead(
   // artificialmente inflado al 100% en todos los stats por el bonus de Calidad/MW.
   // No usar ese valor inflado para penalizar al candidato; en su lugar, usar
   // sharedEqAvg si está disponible, o aplicar un factor de corrección al equipado.
+  const sharedEqAvg = avg(sharedEqRolls);
+  const sharedCaAvg = avg(sharedCaRolls);
+
   const isEquippedMaxed = equipped.parsed.masterworkRank === 12;
   const eqEffAdj = isEquippedMaxed && sharedEqAvg !== null
     ? sharedEqAvg
     : isEquippedMaxed
-      ? eqEffAvg * 0.92
+      ? (eqEffAvg ?? 0) * 0.92
       : eqEffAvg;
-  const sharedEqAvg = avg(sharedEqRolls);
-  const sharedCaAvg = avg(sharedCaRolls);
 
   // Validate whether an Item Power difference is genuine (not an OCR misread like 850 -> 350/650):
   // If both items share the EXACT same [min - max] stat roll bracket OR identical base armor/DPS, they are the SAME IP tier!
