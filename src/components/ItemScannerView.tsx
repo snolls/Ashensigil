@@ -556,9 +556,22 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
     if (!hasDualCompare || !primaryReport || !secondaryReport) {
       return { equippedReport: null, candidateReport: null, headToHead: null };
     }
-    const secIsEquipped = secondaryReport.parsed.isEquipped || !primaryReport.parsed.isEquipped;
-    const eq = secIsEquipped ? secondaryReport : primaryReport;
-    const cand = secIsEquipped ? primaryReport : secondaryReport;
+    // Determine which side is EQUIPPED: prefer explicitly detected EQUIPADO tag.
+    // If both share same isEquipped value, follow OCR convention: primary = NEW/candidate item, secondary = EQUIPPED.
+    let eq: ItemComparisonReport;
+    let cand: ItemComparisonReport;
+    if (secondaryReport.parsed.isEquipped && !primaryReport.parsed.isEquipped) {
+      eq = secondaryReport;
+      cand = primaryReport;
+    } else if (primaryReport.parsed.isEquipped && !secondaryReport.parsed.isEquipped) {
+      eq = primaryReport;
+      cand = secondaryReport;
+    } else {
+      // Same isEquipped on both (e.g. both from Stash/Bag without EQUIPADO tag).
+      // Follow OCR convention: primary = NEW/candidate item, secondary = EQUIPPED.
+      eq = secondaryReport;
+      cand = primaryReport;
+    }
     return {
       equippedReport: eq,
       candidateReport: cand,
