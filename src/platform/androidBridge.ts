@@ -10,6 +10,7 @@ import { MaxrollScraper, TIER_CATEGORIES } from '../../electron/scraper';
 import { IndexedDbCacheStore } from './indexedDbCache';
 import { MlKitOcr, cropDataUrl } from './mlKitPlugin';
 import { clusterOcrLinesIntoTooltips } from './ocrColumnCluster';
+import { ApkUpdater } from './apkUpdaterPlugin';
 import type {
   AppPreferences,
   AppUpdateState,
@@ -367,17 +368,28 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     getUpdateState: async () => updateState,
     checkForUpdates: (manual = true) => checkForApkUpdates(manual),
     downloadUpdate: async () => {
-      const targetUrl = updateState.apkDownloadUrl || updateState.releaseUrl || GITHUB_RELEASES_URL;
-      if (isNative) {
-        await Browser.open({ url: targetUrl });
-      } else {
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      updateState = { ...updateState, status: 'downloading', error: undefined };
+      emitUpdateState(updateState);
+      try {
+        const targetUrl = updateState.apkDownloadUrl || updateState.releaseUrl || GITHUB_RELEASES_URL;
+        if (isNative) {
+          // Descargar e instalar automáticamente usando el plugin nativo
+          await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
+          updateState = { ...updateState, status: 'installed', error: undefined };
+        } else {
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          updateState = { ...updateState, status: 'available', error: undefined };
+        }
+        emitUpdateState(updateState);
+      } catch (err: any) {
+        updateState = { ...updateState, status: 'error', error: err?.message || 'Error descargando actualización' };
+        emitUpdateState(updateState);
       }
     },
     installUpdate: async () => {
       const targetUrl = updateState.apkDownloadUrl || updateState.releaseUrl || GITHUB_RELEASES_URL;
       if (isNative) {
-        await Browser.open({ url: targetUrl });
+        await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
       } else {
         window.open(targetUrl, '_blank', 'noopener,noreferrer');
       }
