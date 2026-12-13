@@ -302,7 +302,11 @@ export async function ensureCrossPlatformApi(): Promise<void> {
       const releaseUrl = typeof json.html_url === 'string' ? json.html_url : GITHUB_RELEASES_URL;
       const apkUrl = typeof apkAsset?.browser_download_url === 'string' ? apkAsset.browser_download_url : releaseUrl;
 
-      if (tag && compareSemver(tag, currentVersion) > 0) {
+      // Solo anunciar actualización para Android si el release trae un APK real.
+      // Así, si solo se publica un cambio de escritorio (.exe sin APK), Android no
+      // detectará "nueva versión" y no intentará instalar algo que no existe (y viceversa).
+      const hasApkAsset = Boolean(apkAsset?.browser_download_url);
+      if (tag && compareSemver(tag, currentVersion) > 0 && hasApkAsset) {
         updateState = {
           status: 'available',
           currentVersion,
