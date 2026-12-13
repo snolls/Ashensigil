@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
+import { ICacheStore, hashObject } from './coreContracts';
 
-export class DiskCache {
+export class DiskCache implements ICacheStore {
   private baseDir: string;
 
   constructor(customDir?: string) {
@@ -85,6 +85,6 @@ export class DiskCache {
   }
 
   static hashObject(value: unknown): string {
-    return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+    return hashObject(value, 16);
   }
 }

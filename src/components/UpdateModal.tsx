@@ -184,9 +184,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                 </button>
                 <button className="btn btn-gold" onClick={onDownload}>
                   <Download size={14} />
-                  {state.isPackaged
-                    ? tr(lang, 'Actualizar en segundo plano', 'Update in background')
-                    : tr(lang, 'Abrir descarga en GitHub', 'Open GitHub download')}
+                  {state.apkDownloadUrl
+                    ? tr(lang, `Descargar APK v${state.availableVersion}`, `Download APK v${state.availableVersion}`)
+                    : state.isPackaged
+                      ? tr(lang, 'Actualizar en segundo plano', 'Update in background')
+                      : tr(lang, 'Abrir descarga en GitHub', 'Open GitHub download')}
                 </button>
               </div>
             </>

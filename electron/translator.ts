@@ -1,5 +1,4 @@
-import crypto from 'crypto';
-import { DiskCache } from './cache';
+import { ICacheStore, coreFetch, hashString } from './coreContracts';
 
 const TRANSLATE_ENDPOINT = 'https://translate.googleapis.com/translate_a/single';
 const USER_AGENT =
@@ -269,7 +268,7 @@ function escapeRegex(s: string): string {
 }
 
 function hashText(text: string): string {
-  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 20);
+  return hashString(text, 20);
 }
 
 interface CompiledGlossary {
@@ -291,7 +290,7 @@ interface BingSession {
 }
 
 export class D4Translator {
-  private cache: DiskCache;
+  private cache: ICacheStore;
   private memCache = new Map<string, string>();
   private cacheLoaded = false;
   private cacheDirty = false;
@@ -310,7 +309,7 @@ export class D4Translator {
   private myMemoryCooldownUntil = 0;
   public lastBatchHadFailures = false;
 
-  constructor(cache: DiskCache) {
+  constructor(cache: ICacheStore) {
     this.cache = cache;
     this.setGlossary({});
   }
@@ -572,7 +571,7 @@ export class D4Translator {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10_000);
       try {
-        const res = await fetch('https://www.bing.com/translator', {
+        const res = await coreFetch('https://www.bing.com/translator', {
           headers: { 'User-Agent': USER_AGENT },
           signal: controller.signal,
         });
@@ -622,7 +621,7 @@ export class D4Translator {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     try {
-      const res = await fetch(url, {
+      const res = await coreFetch(url, {
         method: 'POST',
         headers: {
           'User-Agent': USER_AGENT,
@@ -690,7 +689,7 @@ export class D4Translator {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(url, {
+      const res = await coreFetch(url, {
         method: 'POST',
         headers: {
           'User-Agent': USER_AGENT,
@@ -724,7 +723,7 @@ export class D4Translator {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      const res = await fetch(url, {
+      const res = await coreFetch(url, {
         headers: { 'User-Agent': USER_AGENT },
         signal: controller.signal,
       });

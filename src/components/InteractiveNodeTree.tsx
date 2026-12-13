@@ -418,6 +418,50 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
 
   const handleMouseUp = () => setDragging(false);
 
+  const pinchRef = useRef<{ dist: number; cx: number; cy: number; scale: number; tx: number; ty: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      setDragging(true);
+      dragOriginRef.current = { mx: t.clientX, my: t.clientY, tx: transform.x, ty: transform.y };
+      pinchRef.current = null;
+    } else if (e.touches.length === 2) {
+      setDragging(false);
+      const [t0, t1] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      const rect = containerRef.current?.getBoundingClientRect();
+      const cx = (t0.clientX + t1.clientX) / 2 - (rect?.left ?? 0);
+      const cy = (t0.clientY + t1.clientY) / 2 - (rect?.top ?? 0);
+      pinchRef.current = { dist: Math.max(1, dist), cx, cy, scale: transform.scale, tx: transform.x, ty: transform.y };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 1 && dragging) {
+      const t = e.touches[0];
+      const dx = t.clientX - dragOriginRef.current.mx;
+      const dy = t.clientY - dragOriginRef.current.my;
+      setTransform((prev) => ({ ...prev, x: dragOriginRef.current.tx + dx, y: dragOriginRef.current.ty + dy }));
+    } else if (e.touches.length === 2 && pinchRef.current) {
+      const [t0, t1] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      const p = pinchRef.current;
+      const nextScale = Math.max(0.15, Math.min(2.0, p.scale * (dist / p.dist)));
+      const ratio = nextScale / p.scale;
+      setTransform({
+        scale: nextScale,
+        x: p.cx - (p.cx - p.tx) * ratio,
+        y: p.cy - (p.cy - p.ty) * ratio,
+      });
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setDragging(false);
+    pinchRef.current = null;
+  };
+
   const zoomStep = (mult: number) => {
     const el = containerRef.current;
     if (!el) return;
@@ -534,11 +578,14 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
       <div
         ref={containerRef}
         className={`interactive-canvas-viewport d4orig-tree-viewport ${theme === 'skill' ? 'skill-canvas' : 'gothic-canvas'} ${dragging ? 'dragging' : ''}`}
-        style={isFullscreen ? undefined : { height }}
+        style={isFullscreen ? { touchAction: 'none' } : { height, touchAction: 'none' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div
           className="d4orig-transform-layer"

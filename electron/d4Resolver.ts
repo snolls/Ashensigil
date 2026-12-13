@@ -1,4 +1,4 @@
-import { DiskCache } from './cache';
+import { ICacheStore, coreFetch } from './coreContracts';
 
 export type GameLanguage = 'eses' | 'enus';
 
@@ -1330,7 +1330,7 @@ export function extractLexicalText(node: any): string {
 }
 
 export class D4GameDatabase {
-  private cache: DiskCache;
+  private cache: ICacheStore;
   private rawData: RawGameData | null = null;
   private stringsByLang = new Map<GameLanguage, RawStringsData>();
   private attrDescLowerByLang = new Map<GameLanguage, Map<string, string>>();
@@ -1341,7 +1341,7 @@ export class D4GameDatabase {
   private loadingPromise: Promise<void> | null = null;
   private cachedGlossaryEnEs: Record<string, string> | null = null;
 
-  constructor(cache: DiskCache) {
+  constructor(cache: ICacheStore) {
     this.cache = cache;
   }
 
@@ -1462,7 +1462,7 @@ export class D4GameDatabase {
     }
 
     try {
-      const res = await fetch(`${CDN_BASE}/game/data.min.json`, {
+      const res = await coreFetch(`${CDN_BASE}/game/data.min.json`, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
         signal: AbortSignal.timeout(20_000),
       });
@@ -1490,7 +1490,7 @@ export class D4GameDatabase {
     }
 
     try {
-      const res = await fetch(`${CDN_BASE}/game/data.${lang}.json`, {
+      const res = await coreFetch(`${CDN_BASE}/game/data.${lang}.json`, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
         signal: AbortSignal.timeout(20_000),
       });

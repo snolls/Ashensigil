@@ -1,4 +1,4 @@
-import { DiskCache } from './cache';
+import { ICacheStore, coreFetch, hashObject } from './coreContracts';
 import {
   D4GameDatabase,
   GameLanguage,
@@ -376,7 +376,7 @@ function translateVariantNameEs(raw: string): string {
 }
 
 export class MaxrollScraper {
-  private cache: DiskCache;
+  private cache: ICacheStore;
   private db: D4GameDatabase;
   private translator: D4Translator;
   private onBuildUpdated?: (data: BuildDetailData) => void;
@@ -386,7 +386,7 @@ export class MaxrollScraper {
   private inFlightHub = new Map<string, Promise<SyncCheckResult<D4HubData>>>();
 
   constructor(
-    cache: DiskCache,
+    cache: ICacheStore,
     db: D4GameDatabase,
     translator?: D4Translator,
     onBuildUpdated?: (data: BuildDetailData) => void
@@ -475,7 +475,7 @@ export class MaxrollScraper {
 
     try {
       const [res] = await Promise.all([
-        fetch(meta.url, {
+        coreFetch(meta.url, {
           headers: {
             'User-Agent': USER_AGENT,
             Accept: 'text/html,application/xhtml+xml',
@@ -591,7 +591,7 @@ export class MaxrollScraper {
         tiers,
         items: items.map((i) => ({ n: i.enName || i.name, t: i.tier, tr: i.trend, l: i.link })),
       };
-      const contentHash = DiskCache.hashObject(hashPayload);
+      const contentHash = hashObject(hashPayload);
 
       const fresh: TierListData = {
         category,
@@ -674,7 +674,7 @@ export class MaxrollScraper {
       }
 
       const [res] = await Promise.all([
-        fetch(url, {
+        coreFetch(url, {
           headers: {
             'User-Agent': USER_AGENT,
             Accept: 'text/html,application/xhtml+xml',
@@ -929,7 +929,7 @@ export class MaxrollScraper {
         gearIds: variants.map((v) => v.gear.map((g) => `${g.slotId}:${g.itemId}:${g.aspect?.nid || 0}`)),
         skills: variants.map((v) => v.skillBar.map((s) => s.id)),
       };
-      const contentHash = DiskCache.hashObject(hashPayload);
+      const contentHash = hashObject(hashPayload);
 
       const fresh: BuildDetailData = {
         slug,
@@ -1021,7 +1021,7 @@ export class MaxrollScraper {
 
     try {
       const [lootRes, bossesRes] = await Promise.all([
-        fetch(BOSS_LOOT_URL, {
+        coreFetch(BOSS_LOOT_URL, {
           headers: {
             'User-Agent': USER_AGENT,
             Accept: 'text/html,application/xhtml+xml',
@@ -1029,7 +1029,7 @@ export class MaxrollScraper {
           },
           signal: AbortSignal.timeout(15_000),
         }),
-        fetch(BOSSES_HUB_URL, {
+        coreFetch(BOSSES_HUB_URL, {
           headers: {
             'User-Agent': USER_AGENT,
             Accept: 'text/html,application/xhtml+xml',
@@ -1230,7 +1230,7 @@ export class MaxrollScraper {
       }
 
       const modifiedIso = String(post.modifiedIso || post.modified || '');
-      const contentHash = DiskCache.hashObject({
+      const contentHash = hashObject({
         v: BOSS_CACHE_VERSION,
         modifiedIso,
         lang,
@@ -1300,7 +1300,7 @@ export class MaxrollScraper {
 
     try {
       const [res] = await Promise.all([
-        fetch(D4_HOME_URL, {
+        coreFetch(D4_HOME_URL, {
           headers: {
             'User-Agent': USER_AGENT,
             Accept: 'text/html,application/xhtml+xml',
@@ -1364,7 +1364,7 @@ export class MaxrollScraper {
         }
       }
 
-      const contentHash = DiskCache.hashObject({
+      const contentHash = hashObject({
         v: HUB_CACHE_VERSION,
         lang,
         f: featuredNews.map((n) => `${n.id}:${n.dateFormatted}`),

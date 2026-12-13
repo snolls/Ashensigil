@@ -84,7 +84,7 @@ interface BuildDetailViewProps {
   scannerCapturing: boolean;
   latestScanCapture: ScannerCaptureResult | null;
   scanCaptureSeq: number;
-  onCaptureScreenNow: () => void;
+  onCaptureScreenNow: (source?: 'camera' | 'gallery') => void;
   onAnalyzeItemImage: (
     dataUrl: string,
     cropNorm?: ScannerCropRect,

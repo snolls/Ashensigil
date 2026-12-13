@@ -437,6 +437,8 @@ export interface ScannerStatusInfo {
   activeHotkey: string | null;
   hotkeyEnabled: boolean;
   hotkeyError: string | null;
+  platform?: 'desktop' | 'android' | 'web';
+  cameraMode?: boolean;
 }
 
 export interface ScannerCaptureEvent {
@@ -501,6 +503,7 @@ export interface AppUpdateState {
   availableVersion?: string;
   releaseNotes?: string;
   releaseUrl?: string;
+  apkDownloadUrl?: string;
   progress?: number;
   bytesPerSecond?: number;
   transferred?: number;
@@ -531,7 +534,10 @@ export interface D4DesktopApi {
   onUpdateState: (cb: (state: AppUpdateState) => void) => () => void;
   onBuildUpdated: (cb: (build: BuildDetailData) => void) => () => void;
   getScannerStatus: () => Promise<ScannerStatusInfo>;
-  captureScreenForItem: (lang?: GameLanguage) => Promise<ScannerCaptureResult>;
+  captureScreenForItem: (
+    lang?: GameLanguage,
+    source?: 'camera' | 'gallery'
+  ) => Promise<ScannerCaptureResult>;
   analyzeItemImage: (
     dataUrl: string,
     lang?: GameLanguage,

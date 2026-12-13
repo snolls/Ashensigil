@@ -734,9 +734,31 @@ export const App: React.FC = () => {
     setFarmingTracker((prev) => setBossItemStatusByNid(prev, itemNid, status));
   }, []);
 
-  const handleCaptureScreenNow = useCallback(() => {
-    void window.d4Api.captureScreenForItem(prefsRef.current.language);
+  const handleCaptureScreenNow = useCallback((source?: 'camera' | 'gallery') => {
+    void window.d4Api.captureScreenForItem(prefsRef.current.language, source);
   }, []);
+
+  // Handle Android hardware Back button (returns from open Build to Tier Lists cleanly)
+  useEffect(() => {
+    const onAndroidBack = (e: Event) => {
+      if (guideOpen) {
+        setGuideOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (scannerSettingsOpen) {
+        setScannerSettingsOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (activeTab.kind === 'build') {
+        setActiveTab({ kind: 'tier', category: 'endgame' });
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('sc:android-back', onAndroidBack);
+    return () => window.removeEventListener('sc:android-back', onAndroidBack);
+  }, [activeTab.kind, guideOpen, scannerSettingsOpen]);
 
   const handleAnalyzeItemImage = useCallback(
     async (
@@ -1042,29 +1064,31 @@ export const App: React.FC = () => {
             <span>{tr(lang, 'Guía', 'Guide')}</span>
           </button>
 
-          <button
-            className={`toggle-chip ${scannerStatus?.hotkeyEnabled !== false ? 'active' : ''}`}
-            onClick={() => {
-              setRecordingTopHotkey(false);
-              setTopHotkeyHint(null);
-              setScannerSettingsOpen(true);
-            }}
-            title={tr(
-              lang,
-              'Configurar la tecla de captura de objetos de Diablo IV',
-              'Configure Diablo IV item capture hotkey'
-            )}
-          >
-            <Camera size={13} className={scannerCapturing ? 'spin' : ''} />
-            <span>
-              {tr(lang, 'Captura:', 'Scan:')}{' '}
-              <strong>
-                {scannerStatus?.hotkeyEnabled === false
-                  ? 'OFF'
-                  : formatAcceleratorLabel(scannerStatus?.hotkey || prefs.scannerHotkey || 'F8', lang)}
-              </strong>
-            </span>
-          </button>
+          {!scannerStatus?.cameraMode && (
+            <button
+              className={`toggle-chip ${scannerStatus?.hotkeyEnabled !== false ? 'active' : ''}`}
+              onClick={() => {
+                setRecordingTopHotkey(false);
+                setTopHotkeyHint(null);
+                setScannerSettingsOpen(true);
+              }}
+              title={tr(
+                lang,
+                'Configurar la tecla de captura de objetos de Diablo IV',
+                'Configure Diablo IV item capture hotkey'
+              )}
+            >
+              <Camera size={13} className={scannerCapturing ? 'spin' : ''} />
+              <span>
+                {tr(lang, 'Captura:', 'Scan:')}{' '}
+                <strong>
+                  {scannerStatus?.hotkeyEnabled === false
+                    ? 'OFF'
+                    : formatAcceleratorLabel(scannerStatus?.hotkey || prefs.scannerHotkey || 'F8', lang)}
+                </strong>
+              </span>
+            </button>
+          )}
 
           <button
             className={`toggle-chip ${prefs.autoCheckOnTabChange ? 'active' : ''}`}
@@ -1318,6 +1342,58 @@ export const App: React.FC = () => {
         )}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation Bar (hidden on desktop > 768px) */}
+      <nav className="mobile-bottom-nav" aria-label={tr(lang, 'Navegación móvil', 'Mobile navigation')}>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab.kind === 'tier' ? 'active' : ''}`}
+          onClick={() => handleSelectTierTab(activeTab.kind === 'tier' ? activeTab.category : 'endgame')}
+        >
+          <Sparkles size={18} />
+          <span>{tr(lang, 'Tiers', 'Tiers')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab.kind === 'bossloot' ? 'active' : ''}`}
+          onClick={() => handleSelectBossLootTab()}
+        >
+          <Skull size={18} />
+          <span>{tr(lang, 'Jefes', 'Bosses')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab.kind === 'farming' ? 'active' : ''}`}
+          onClick={handleSelectFarmingTab}
+        >
+          <ClipboardList size={18} />
+          <span>{tr(lang, 'Farmeo', 'Farm')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab.kind === 'hub' ? 'active' : ''}`}
+          onClick={handleSelectHubTab}
+        >
+          <Newspaper size={18} />
+          <span>{tr(lang, 'Noticias', 'News')}</span>
+        </button>
+        {openBuilds.length > 0 && (
+          <button
+            type="button"
+            className={`mobile-nav-btn ${activeTab.kind === 'build' ? 'active' : ''}`}
+            onClick={() => {
+              const target =
+                activeTab.kind === 'build'
+                  ? openBuilds.find((b) => b.id === activeTab.tabId) || openBuilds[openBuilds.length - 1]
+                  : openBuilds[openBuilds.length - 1];
+              if (target) handleSelectBuildTab(target);
+            }}
+          >
+            <Camera size={18} />
+            <span>{tr(lang, 'Build', 'Build')}</span>
+          </button>
+        )}
+      </nav>
       <UpdateModal
         state={updateState}
         dismissed={updateDismissed}

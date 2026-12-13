@@ -24,6 +24,7 @@ import {
   ArrowRightCircle,
   Flame,
   Swords,
+  Upload,
 } from 'lucide-react';
 import {
   BuildDetailData,
@@ -62,7 +63,7 @@ interface ItemScannerViewProps {
   latestCapture: ScannerCaptureResult | null;
   captureSeq: number;
   onSelectVariant: (idx: number) => void;
-  onCaptureNow: () => void;
+  onCaptureNow: (source?: 'camera' | 'gallery') => void;
   onAnalyzeImage: (
     dataUrl: string,
     cropNorm?: ScannerCropRect,
@@ -365,11 +366,47 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
   const [dragBox, setDragBox] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const cropImgRef = useRef<HTMLImageElement | null>(null);
   const lastCaptureSeqRef = useRef<number>(0);
+  const attachAsEquippedRef = useRef<boolean>(false);
+  const isCameraMode = Boolean(scannerStatus?.cameraMode);
 
-  // Register new captures coming from global hotkey or Capture Now button
+  // Register new captures coming from global hotkey, Capture Now, or Mobile Camera/Gallery
   useEffect(() => {
     if (!latestCapture || captureSeq === 0 || captureSeq === lastCaptureSeqRef.current) return;
     lastCaptureSeqRef.current = captureSeq;
+
+    // 2-photo console flow: attach the 2nd photo directly as the EQUIPPED comparison side!
+    if (attachAsEquippedRef.current) {
+      attachAsEquippedRef.current = false;
+      if (latestCapture.ok && latestCapture.rawText.trim()) {
+        const equippedRaw = /\bequi\s*pado\b|\bequip\s*ped\b/i.test(latestCapture.rawText.slice(0, 60))
+          ? latestCapture.rawText
+          : `EQUIPADO\n${latestCapture.rawText}`;
+        setHistory((prev) => {
+          if (prev.length === 0) return prev;
+          const targetId = activeEntryId || prev[0].id;
+          return prev.map((h) =>
+            h.id === targetId
+              ? {
+                  ...h,
+                  capture: {
+                    ...h.capture,
+                    secondaryCapture: {
+                      lines: latestCapture.lines,
+                      rawText: equippedRaw,
+                      croppedPreviewDataUrl: latestCapture.croppedPreviewDataUrl,
+                      ocrMs: latestCapture.ocrMs,
+                    },
+                  },
+                  secondaryEditedText: equippedRaw,
+                }
+              : h
+          );
+        });
+        setInspectSide('primary');
+        return;
+      }
+    }
+
     const entry: ScanHistoryEntry = {
       id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: Date.now(),
@@ -381,7 +418,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
     setHistory((prev) => [entry, ...prev].slice(0, 8));
     setActiveEntryId(entry.id);
     setInspectSide('primary');
-  }, [latestCapture, captureSeq]);
+  }, [latestCapture, captureSeq, activeEntryId]);
 
   const activeEntry = useMemo(
     () => history.find((h) => h.id === activeEntryId) || history[0] || null,
@@ -540,22 +577,44 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
   const currentHotkey = scannerStatus?.hotkey || 'F8';
   const hotkeyEnabled = scannerStatus?.hotkeyEnabled ?? true;
 
-  // Interactive manual crop handlers
-  const handleCropMouseDown = (e: React.MouseEvent) => {
+  // Interactive manual crop handlers (supports both Mouse and Touch drag on mobile!)
+  const getNormalizedCropPoint = (clientX: number, clientY: number) => {
     const img = cropImgRef.current;
-    if (!img) return;
+    if (!img) return null;
     const r = img.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-    setDragBox({ x0: nx, y0: ny, x1: nx, y1: ny });
+    return {
+      nx: Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width))),
+      ny: Math.max(0, Math.min(1, (clientY - r.top) / Math.max(1, r.height))),
+    };
+  };
+
+  const handleCropMouseDown = (e: React.MouseEvent) => {
+    const pt = getNormalizedCropPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    setDragBox({ x0: pt.nx, y0: pt.ny, x1: pt.nx, y1: pt.ny });
   };
 
   const handleCropMouseMove = (e: React.MouseEvent) => {
-    if (!dragBox || !cropImgRef.current) return;
-    const r = cropImgRef.current.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-    setDragBox((prev) => (prev ? { ...prev, x1: nx, y1: ny } : null));
+    if (!dragBox) return;
+    const pt = getNormalizedCropPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    setDragBox((prev) => (prev ? { ...prev, x1: pt.nx, y1: pt.ny } : null));
+  };
+
+  const handleCropTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const pt = getNormalizedCropPoint(t.clientX, t.clientY);
+    if (!pt) return;
+    setDragBox({ x0: pt.nx, y0: pt.ny, x1: pt.nx, y1: pt.ny });
+  };
+
+  const handleCropTouchMove = (e: React.TouchEvent) => {
+    if (!dragBox || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const pt = getNormalizedCropPoint(t.clientX, t.clientY);
+    if (!pt) return;
+    setDragBox((prev) => (prev ? { ...prev, x1: pt.nx, y1: pt.ny } : null));
   };
 
   const handleCropMouseUp = () => {
@@ -618,39 +677,92 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
           </div>
 
           <div className="scanner-actions-group">
-            <button
-              type="button"
-              className="btn btn-gold"
-              disabled={isBusy || countdown !== null}
-              onClick={onCaptureNow}
-              title={tr(lang, 'Capturar ahora el monitor bajo el cursor', 'Capture display under cursor now')}
-            >
-              {isBusy ? <Loader2 size={14} className="spin" /> : <Camera size={14} />}
-              {isBusy
-                ? tr(lang, 'Analizando...', 'Scanning...')
-                : tr(lang, 'Capturar ahora', 'Capture now')}
-            </button>
+            {isCameraMode ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  disabled={isBusy}
+                  onClick={() => {
+                    attachAsEquippedRef.current = false;
+                    onCaptureNow('camera');
+                  }}
+                >
+                  {isBusy ? <Loader2 size={14} className="spin" /> : <Camera size={14} />}
+                  {isBusy
+                    ? tr(lang, 'Analizando...', 'Scanning...')
+                    : tr(lang, 'Foto a la TV', 'Photo of TV')}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={isBusy}
+                  onClick={() => {
+                    attachAsEquippedRef.current = false;
+                    onCaptureNow('gallery');
+                  }}
+                >
+                  <Upload size={14} />
+                  {tr(lang, 'Galería', 'Gallery')}
+                </button>
+                {activeEntry && !hasDualCompare && (
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={isBusy}
+                    onClick={() => {
+                      attachAsEquippedRef.current = true;
+                      onCaptureNow('camera');
+                    }}
+                    title={tr(
+                      lang,
+                      'Haz una 2.ª foto a tu objeto Equipado para compararlo cara a cara',
+                      'Take a 2nd photo of your Equipped item for Head-to-Head compare'
+                    )}
+                  >
+                    <Swords size={14} />
+                    {tr(lang, 'Comparar con Equipado', 'Compare Equipped')}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  disabled={isBusy || countdown !== null}
+                  onClick={() => onCaptureNow()}
+                  title={tr(lang, 'Capturar ahora el monitor bajo el cursor', 'Capture display under cursor now')}
+                >
+                  {isBusy ? <Loader2 size={14} className="spin" /> : <Camera size={14} />}
+                  {isBusy
+                    ? tr(lang, 'Analizando...', 'Scanning...')
+                    : tr(lang, 'Capturar ahora', 'Capture now')}
+                </button>
 
-            <button
-              type="button"
-              className="btn"
-              disabled={isBusy || countdown !== null}
-              onClick={() => setCountdown(3)}
-              title={tr(
-                lang,
-                'Ideal para 1 monitor: te da 3 segundos para volver a Diablo IV y poner el ratón sobre el objeto',
-                'Ideal for 1 monitor: gives you 3 seconds to hover an item in Diablo IV before capturing'
-              )}
-            >
-              <Timer size={14} />
-              {countdown !== null
-                ? tr(lang, `Capturando en ${countdown}s...`, `Capturing in ${countdown}s...`)
-                : tr(lang, 'Capturar en 3s', 'Capture in 3s')}
-            </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={isBusy || countdown !== null}
+                  onClick={() => setCountdown(3)}
+                  title={tr(
+                    lang,
+                    'Ideal para 1 monitor: te da 3 segundos para volver a Diablo IV y poner el ratón sobre el objeto',
+                    'Ideal for 1 monitor: gives you 3 seconds to hover an item in Diablo IV before capturing'
+                  )}
+                >
+                  <Timer size={14} />
+                  {countdown !== null
+                    ? tr(lang, `Capturando en ${countdown}s...`, `Capturing in ${countdown}s...`)
+                    : tr(lang, 'Capturar en 3s', 'Capture in 3s')}
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Configurable Global Hotkey Bar */}
+        {/* Configurable Global Hotkey Bar (Desktop Windows only) */}
+        {!isCameraMode && (
         <div className="scanner-hotkey-bar">
           <div className="scanner-hotkey-left">
             <Keyboard size={15} color="#e0a94c" />
@@ -715,6 +827,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
             ))}
           </div>
         </div>
+        )}
 
         {(hotkeyRecordHint || scannerStatus?.hotkeyError) && (
           <div className="scanner-warning-line">
@@ -1508,9 +1621,13 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
             <div className="modal-body" style={{ padding: 12 }}>
               <div
                 className="scanner-crop-stage"
+                style={{ touchAction: 'none' }}
                 onMouseDown={handleCropMouseDown}
                 onMouseMove={handleCropMouseMove}
                 onMouseUp={handleCropMouseUp}
+                onTouchStart={handleCropTouchStart}
+                onTouchMove={handleCropTouchMove}
+                onTouchEnd={handleCropMouseUp}
               >
                 <img
                   ref={cropImgRef}
