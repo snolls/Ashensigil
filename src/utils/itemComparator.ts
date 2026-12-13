@@ -2087,6 +2087,17 @@ export function compareHeadToHead(
 
   const eqEffAvg = avg(eqEffRolls) ?? equipped.avgRollPct;
   const caEffAvg = avg(caEffRolls) ?? candidate.avgRollPct;
+
+  // Cuando el equipado está maxeado (masterwork 12/12), su avgRollPct está
+  // artificialmente inflado al 100% en todos los stats por el bonus de Calidad/MW.
+  // No usar ese valor inflado para penalizar al candidato; en su lugar, usar
+  // sharedEqAvg si está disponible, o aplicar un factor de corrección al equipado.
+  const isEquippedMaxed = equipped.parsed.masterworkRank === 12;
+  const eqEffAdj = isEquippedMaxed && sharedEqAvg !== null
+    ? sharedEqAvg
+    : isEquippedMaxed
+      ? eqEffAvg * 0.92
+      : eqEffAvg;
   const sharedEqAvg = avg(sharedEqRolls);
   const sharedCaAvg = avg(sharedCaRolls);
 
@@ -2189,7 +2200,9 @@ export function compareHeadToHead(
     winner = (candidate.parsed.itemPower as number) > (equipped.parsed.itemPower as number) ? 'candidate' : 'equipped';
   } else {
     const sharedDelta =
-      sharedCaAvg !== null && sharedEqAvg !== null ? sharedCaAvg - sharedEqAvg : (caEffAvg ?? 0) - (eqEffAvg ?? 0);
+      sharedCaAvg !== null && sharedEqAvg !== null
+        ? sharedCaAvg - sharedEqAvg
+        : (caEffAvg ?? 0) - (eqEffAdj ?? 0);
     const totalEdge = sharedDelta + temperScoreDiff * 1.5;
 
     if (
