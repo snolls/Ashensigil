@@ -1,4 +1,7 @@
-## 🧩 Novedades de Sanctuary Codex v1.0.46
+## 🧩 Novedades de Sanctuary Codex v1.0.47
+
+### 🛠️ Corrección del instalador Windows (error de actualización de escritorio)
+- **Fix NSIS `LogicLib.nsh`**: se añadió `!include "LogicLib.nsh"` a `build/installer.nsh` para que el instalador reconozca `${If}`/`${EndIf}` y deje de fallar con `ERR_ELECTRON_BUILDER_CANNOT_EXECUTE` al compilar en GitHub Actions. Esto permite generar un instalador `.exe` válido que `electron-updater` puede descargar e instalar correctamente.
 
 ### 🔧 Instalador Windows: actualización silenciosa sin desinstalar previa
 - **Actualización in-place con `oneClick: true`**: el instalador NSIS ahora se ejecuta en modo silencioso y detecta la versión previa instalada para hacer upgrade in-place, sin mostrar asistente ni intentar desinstalar la versión antigua. Los usuarios ya no necesitan desinstalar y volver a instalar manualmente al actualizar.
