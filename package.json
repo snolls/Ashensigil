@@ -1,6 +1,6 @@
 {
   "name": "d4-maxroll-desktop",
-  "version": "1.0.45",
+  "version": "1.0.46",
   "description": "Sanctuary Codex — App de escritorio para Diablo 4 con Tier Lists, Builds, Target Farming de Jefes, traducción oficial ES y auto-actualización vía GitHub Releases",
   "license": "MIT",
   "author": "snolls",
@@ -65,12 +65,12 @@
       "signExecutable": false
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "runAfterFinish": true,
+      "runAfterFinish": false,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",

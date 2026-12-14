@@ -1,7 +1,6 @@
 !ifndef BUILD_UNINSTALLER
   !include nsDialogs.nsh
 
-  Var DialogOptions
   Var CheckboxDesktop
   Var CheckboxStartMenu
   Var OptDesktop
@@ -28,7 +27,7 @@
       !insertmacro MUI_HEADER_TEXT "Opciones de instalacion" "Elige los accesos directos que deseas crear para Sanctuary Codex."
 
       nsDialogs::Create 1018
-      Pop $DialogOptions
+      Pop $R0
       ${If} $DialogOptions == error
         Abort
       ${EndIf}
