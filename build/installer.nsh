@@ -1,4 +1,5 @@
 !ifndef BUILD_UNINSTALLER
+  !include "LogicLib.nsh"
   Function .onInit
     # Desinstalar versión previa automáticamente (silencioso) antes de instalar
     ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Sanctuary Codex" "UninstallString"
