@@ -70,25 +70,36 @@ jobs:
           2. Ejecuta el asistente de instalación y elige ubicación y accesos directos.
           3. Si ya tienes una versión instalada, la app detectará **$tag** automáticamente y actualizará en segundo plano.
 
-          ### 📱 ¿Buscas la versión de Android (APK para móvil / tablet / consola)?
-          - ⬇️ **[Descargar Sanctuary-Codex-Android-$androidVer.apk (v$androidVer)]($androidApkUrl)**
-          - 📋 **[Ver notas de la versión Android ($androidTag)]($androidRelUrl)** · **[Todas las versiones Android]($androidAllUrl)**
-          - *(Android y Windows usan canales independientes para evitar falsos avisos de actualización entre plataformas.)*
+          ### 📱 Instalación y actualización (Android APK — v$androidVer)
+          1. Descarga **``Sanctuary-Codex-Android-$androidVer.apk``** directamente en la sección **Assets** de abajo (o desde [``$androidTag``]($androidRelUrl)).
+          2. Windows y Android mantienen versiones independientes: si el APK no cambia en esta actualización de PC, los usuarios de Android no recibirán falsos avisos.
           "@
 
           Set-Content -Path "release/GENERATED_NOTES.md" -Value $body -Encoding UTF8
 
-      - name: Publish public GitHub Release (Desktop Latest)
+      - name: Publish public GitHub Release (Desktop Latest + current Android APK)
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = $env:RELEASE_TAG
+          $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
+          $androidVer = if ($pkg.androidVersion) { "$($pkg.androidVersion)" } else { "" }
           $assets = @(
             (Get-Item "release/Sanctuary-Codex-Setup-*.exe").FullName,
             (Get-Item "release/Sanctuary-Codex-Setup-*.exe.blockmap").FullName,
             (Get-Item "release/latest.yml").FullName
           )
+
+          # Attach the current Android APK (by androidVersion) so every Latest release includes both .exe and .apk
+          if ($androidVer) {
+            $ErrorActionPreference = 'Continue'
+            gh release download "android-v$androidVer" --pattern "*.apk" --dir "release" --clobber *>$null
+            $apkItem = Get-Item "release/Sanctuary-Codex-Android-*.apk" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($apkItem) {
+              $assets += $apkItem.FullName
+            }
+          }
 
           $ErrorActionPreference = 'Continue'
           gh release view $tag *>$null

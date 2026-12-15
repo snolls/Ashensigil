@@ -19,7 +19,7 @@
   <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest">
     <img src="https://img.shields.io/badge/Windows-x64%20Installer-b91c1c?style=for-the-badge&logo=windows&logoColor=white&labelColor=191622" alt="Windows x64" />
   </a>
-  <a href="https://github.com/snolls/Sanctuary-Codex/releases?q=android-v">
+  <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest">
     <img src="https://img.shields.io/badge/Android-APK%20Download-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=191622" alt="Android APK" />
   </a>
   <img src="https://img.shields.io/badge/Language-EN%20%2F%20ES-3178C6?style=for-the-badge&labelColor=191622" alt="English and Spanish" />

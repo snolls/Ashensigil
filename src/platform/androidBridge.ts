@@ -328,7 +328,9 @@ export async function ensureCrossPlatformApi(): Promise<void> {
         );
         if (!apkAsset) continue;
         const rawTag = String(rel.tag_name || '');
-        const ver = extractReleaseSemver(rawTag);
+        // Prefer the APK's own version from its filename (e.g. Sanctuary-Codex-Android-1.0.46.apk)
+        // so carrying the same APK inside Desktop releases (v1.0.52+) NEVER triggers false Android updates.
+        const ver = extractReleaseSemver(String(apkAsset.name || '')) || extractReleaseSemver(rawTag);
         if (!ver) continue;
         const isAndroidTag = /^android-v/i.test(rawTag);
         if (
