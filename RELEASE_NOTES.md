@@ -1,16 +1,11 @@
-## 🧩 Novedades de Sanctuary Codex v1.0.47
+## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.49
 
-### 🛠️ Corrección del instalador Windows (error de actualización de escritorio)
-- **Fix NSIS `LogicLib.nsh`**: se añadió `!include "LogicLib.nsh"` a `build/installer.nsh` para que el instalador reconozca `${If}`/`${EndIf}` y deje de fallar con `ERR_ELECTRON_BUILDER_CANNOT_EXECUTE` al compilar en GitHub Actions. Esto permite generar un instalador `.exe` válido que `electron-updater` puede descargar e instalar correctamente.
+### 🔄 Arreglo definitivo de actualizaciones en Windows
+- **Solucionado el error `: 2` al actualizar versiones previas**: la aplicación ahora cierra limpiamente todos sus procesos auxiliares antes de lanzar el instalador, evitando bloqueos de archivos al sustituir versiones antiguas (como `v1.0.42` → `v1.0.49`).
+- **Asistente y acceso directo restaurados**: en instalaciones nuevas vuelves a poder elegir carpeta y accesos directos (Escritorio / Menú Inicio), mientras que en actualizaciones silenciosas se mantiene la posición exacta de tu acceso directo sin borrarlo.
 
-### 🔧 Instalador Windows: actualización silenciosa sin desinstalar previa
-- **Actualización in-place con `oneClick: true`**: el instalador NSIS ahora se ejecuta en modo silencioso y detecta la versión previa instalada para hacer upgrade in-place, sin mostrar asistente ni intentar desinstalar la versión antigua. Los usuarios ya no necesitan desinstalar y volver a instalar manualmente al actualizar.
-- **runAfterFinish desactivado**: el instalador no lanza la app automáticamente tras actualizar, evitando bloqueos de archivo durante el reemplazo.
+### 🔀 Releases y auto-actualizaciones independientes (Windows vs Android)
+- **Canales separados por plataforma**: los releases de **Windows (`v*`)** y **Android (`android-v*`)** ahora son completamente independientes. Actualizar la app de PC nunca provocará falsos avisos en Android (ni al revés).
 
-### 🛡️ Comparador Equipado vs Bolsa / Baúl (escritorio y Android)
-- **Asignación correcta de Equipado vs Candidato**: se respeta el tag `EQUIPADO` detectado por OCR para decidir qué objeto es el equipado y cuál el de bolsa/baúl.
-- **Convención OCR consistente**: cuando ambos lados comparten el mismo estado `isEquipped`, se sigue la misma convención del motor OCR (primario = candidato/nuevo, secundario = equipado), igual en escritorio y Android.
-
-### 🔄 Actualización desacoplada por plataforma
-- **Android solo se actualiza si hay APK**: el motor de actualización de Android verifica que el release de GitHub contenga un asset `.apk` real antes de anunciar "nueva versión". Si solo se publica un cambio de escritorio (`.exe` sin APK), Android no detectará nueva versión.
-
+### 📚 Documentación actualizada
+- Corregido el formato y actualizada la guía de instalación de **Windows** y **Android** en `README.md` y `README.en.md`.

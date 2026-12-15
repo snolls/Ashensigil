@@ -1,4 +1,4 @@
-name: Build & Release Windows Installer
+name: Build & Release Windows Desktop
 
 on:
   push:
@@ -51,22 +51,24 @@ jobs:
           $exeName = if ($exeMatch.Success) { $exeMatch.Groups[1].Value.Trim() } else { "Sanctuary-Codex-Setup.exe" }
           $sizeMb = if ($sizeMatch.Success) { [math]::Round([double]$sizeMatch.Groups[1].Value / 1MB, 1) } else { 0 }
 
-          $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Sanctuary Codex." }
+          $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Sanctuary Codex para Windows." }
 
           $body = @"
           $baseNotes
 
           ---
 
-          ### 📦 Instalación (Windows x64)
+          ### 🖥️ Instalación y actualización (Windows x64)
           1. Descarga **``$exeName``** ($sizeMb MB) en la sección **Assets** de abajo.
           2. Ejecuta el asistente de instalación y elige ubicación y accesos directos.
-          3. Si ya tienes una versión instalada, la app detectará **$tag** automáticamente y te preguntará para actualizar.
+          3. Si ya tienes una versión instalada, la app detectará **$tag** automáticamente y actualizará en segundo plano.
+
+          > 📱 *Las versiones de Android se publican en releases independientes con etiqueta `android-v*` para no avisar de actualizaciones innecesarias entre plataformas.*
           "@
 
           Set-Content -Path "release/GENERATED_NOTES.md" -Value $body -Encoding UTF8
 
-      - name: Publish public GitHub Release
+      - name: Publish public GitHub Release (Desktop Latest)
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -78,7 +80,6 @@ jobs:
             (Get-Item "release/latest.yml").FullName
           )
 
-          # Delete existing release for same tag if re-running, then create clean published release
           $ErrorActionPreference = 'Continue'
           gh release view $tag *>$null
           if ($LASTEXITCODE -eq 0) {
@@ -87,7 +88,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
 
           gh release create $tag @assets `
-            --title "Sanctuary Codex $tag" `
+            --title "Sanctuary Codex Desktop $tag" `
             --notes-file "release/GENERATED_NOTES.md" `
             --latest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

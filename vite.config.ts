@@ -7,6 +7,7 @@ export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __ANDROID_VERSION__: JSON.stringify((pkg as any).androidVersion || pkg.version),
   },
   server: {
     port: 5173,

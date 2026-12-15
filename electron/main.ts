@@ -632,7 +632,24 @@ app.whenReady().then(() => {
       mainWindow.webContents.send('d4:build-updated', updatedBuild);
     }
   });
-  updater = new AppUpdaterManager(() => mainWindow, cache);
+  updater = new AppUpdaterManager(
+    () => mainWindow,
+    cache,
+    () => {
+      saveWindowState(mainWindow, true);
+      globalShortcut.unregisterAll();
+      if (hotkeyWatcher) hotkeyWatcher.stop();
+      if (ocrService) ocrService.dispose();
+      if (updateCheckTimer) {
+        clearInterval(updateCheckTimer);
+        updateCheckTimer = null;
+      }
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.removeAllListeners('close');
+        mainWindow.destroy();
+      }
+    }
+  );
   ocrService = new WindowsOcrService();
   hotkeyWatcher = new NativeHotkeyWatcher();
 

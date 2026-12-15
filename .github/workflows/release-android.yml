@@ -1,0 +1,108 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    tags:
+      - 'android-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets & sync Capacitor Android
+        run: |
+          npm run build:web
+          npx cap sync android
+
+      - name: Decode optional Android release keystore
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare APK artifact & release notes
+        run: |
+          TAG="${{ github.ref_name }}"
+          if [[ "$TAG" != android-v* ]]; then
+            VER=$(node -p "const p=require('./package.json'); p.androidVersion || p.version")
+            TAG="android-v${VER}"
+          else
+            VER="${TAG#android-v}"
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "ANDROID_VER=$VER" >> "$GITHUB_ENV"
+
+          mkdir -p release-android
+          APK_SRC=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          APK_NAME="Sanctuary-Codex-Android-${VER}.apk"
+          cp "$APK_SRC" "release-android/${APK_NAME}"
+          SIZE_MB=$(awk "BEGIN {printf \"%.1f\", $(stat -c%s "release-android/${APK_NAME}") / 1048576}")
+
+          BASE_NOTES="Nueva versión de Sanctuary Codex para Android."
+          if [ -f "RELEASE_NOTES_ANDROID.md" ]; then
+            BASE_NOTES=$(cat RELEASE_NOTES_ANDROID.md)
+          elif [ -f "RELEASE_NOTES.md" ]; then
+            BASE_NOTES=$(cat RELEASE_NOTES.md)
+          fi
+
+          cat <<EOF > release-android/GENERATED_NOTES.md
+          ${BASE_NOTES}
+
+          ---
+
+          ### 📱 Instalación y actualización (Android 8.0+)
+          1. Descarga **\`${APK_NAME}\`** (${SIZE_MB} MB) en la sección **Assets** de abajo.
+          2. Abre el archivo \`.apk\` en tu móvil o tablet Android y pulsa **Instalar** (activa *"Instalar aplicaciones de orígenes desconocidos"* si Android lo solicita).
+          3. Si ya tienes Sanctuary Codex Android instalado, la app detectará **v${VER}** automáticamente sin mezclarse con las versiones de PC.
+          EOF
+
+      - name: Publish GitHub Release (Android — does NOT hijack Desktop latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 && gh release delete "$RELEASE_TAG" --yes || true
+          gh release create "$RELEASE_TAG" release-android/*.apk \
+            --title "Sanctuary Codex Android v${ANDROID_VER}" \
+            --notes-file release-android/GENERATED_NOTES.md \
+            --latest=false

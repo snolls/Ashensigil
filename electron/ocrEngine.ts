@@ -1,4 +1,4 @@
-import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
+import { spawn, execFileSync, ChildProcessWithoutNullStreams } from 'child_process';
 import { desktopCapturer, nativeImage, NativeImage, screen } from 'electron';
 
 export interface OcrSubCapture {
@@ -399,10 +399,23 @@ export class WindowsOcrService {
     this.lastFullPreviewDataUrl = null;
     this.lastCaptureId = null;
     if (this.proc && !this.proc.killed) {
+      const pid = this.proc.pid;
       try {
-        this.proc.kill();
+        if (process.platform === 'win32' && pid) {
+          execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+            windowsHide: true,
+            stdio: 'ignore',
+            timeout: 1500,
+          });
+        } else {
+          this.proc.kill('SIGKILL');
+        }
       } catch {
-        // Ignore cleanup error
+        try {
+          this.proc.kill();
+        } catch {
+          // Ignore cleanup error
+        }
       }
       this.proc = null;
     }

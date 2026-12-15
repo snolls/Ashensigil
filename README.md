@@ -165,23 +165,20 @@ Diseñada para mantenerse abierta junto a Diablo IV sin restarte FPS, incluso en
 
 ---
 
-## 📱 Instalación en Android (Tablet / Móvil)
+## 📱 Instalación en Android (Móvil / Tablet — Consola PS5 & Xbox)
 
-Sanctuary Codex también se puede ejecutar en **Android 8.0+ (SDK 26)** mediante una versión compilada con Capacitor + ML Kit OCR.
+**Sanctuary Codex** dispone de aplicación nativa para **Android 8.0+** pensada especialmente para jugadores de **consola (PS5 / Xbox)** y móvil: incluye todas las Tier Lists, Builds, Paragón, Habilidades táctiles (`pinch-to-zoom`), Lista de Farmeo y **Analizador / Comparador de Objetos con Cámara y OCR 100 % offline** (apunta a la TV o elige una foto de galería).
 
 ### Requisitos del dispositivo
 - **Android 8.0 Oreo o superior** (API 26+)
-- **Cámara** (para el escáner de objetos con ML Kit OCR)
-- Permiso de **"Instalar aplicaciones de orígenes desconocidos"** activado
+- **Cámara** (para escanear objetos de tu TV o monitor sin subir fotos a internet)
+- Permiso de **"Instalar aplicaciones de orígenes desconocidos"** activado en Android
 
-### Cómo instalar el APK debug
-1. Ve al **[Último Release en GitHub](https://github.com/snolls/Sanctuary-Codex/releases/latest)**.
-2. Descarga el archivo **`app-debug.apk`** (o el APK firmado disponible).
-3. Transfiérelo a tu tablet o móvil (USB, Bluetooth, Google Drive, etc.).
-4. Abre el archivo `.apk` y pulsa **Instalar**.
-5. Abre **Sanctuary Codex** y concede los permisos de cámara cuando se soliciten.
-
-> **Nota:** Esta es una versión debug. Para uso diario en producción, espera el APK firmado (release) en futuros releases.
+### Cómo instalar el APK
+1. Abre la página de **[Releases en GitHub](https://github.com/snolls/Sanctuary-Codex/releases)** y selecciona el último release de **Android** (etiqueta **`android-v*`** o el último release que incluya `.apk`).
+2. Descarga el archivo **`.apk`** (`Sanctuary-Codex-Android-<versión>.apk` o `app-release.apk`).
+3. Ábrelo desde tu móvil o tablet y pulsa **Instalar**.
+4. Concede permisos de cámara cuando vayas a escanear tu primer objeto.
 
 ---
 
@@ -216,11 +213,12 @@ Get-FileHash .\Sanctuary-Codex-Setup-1.0.31.exe -Algorithm SHA256
 
 ---
 
-## 🔄 Actualizaciones automáticas
+## 🔄 Actualizaciones automáticas (Windows y Android independientes)
 
-- **Comprobación periódica**: **Sanctuary Codex** comprueba si hay nuevas versiones al abrirse y automáticamente cada **30 minutos** en segundo plano (también puedes comprobar manualmente pulsando el botón de versión **`vX.Y.Z`** arriba a la derecha).
-- **Descarga sin interrupciones**: siempre te pregunta antes de descargar y muestra el progreso en una tarjeta flotante en segundo plano mientras sigues usando la app.
-- **Actualización silenciosa y memoria de sesión**: no vuelve a abrir el asistente de instalación, **respeta la posición exacta de tu acceso directo** en el escritorio y reabre la aplicación en el **mismo monitor, posición, tamaño, pestaña y sección** donde la dejaste.
+- **Canales separados por plataforma**: las versiones de **Windows (`v*`)** y **Android (`android-v*`)** se publican y comprueban por separado. Publicar una mejora de PC nunca mostrará falsos avisos en Android (ni viceversa).
+- **Comprobación periódica**: **Sanctuary Codex** comprueba si hay nuevas versiones para tu plataforma al abrirse y cada **30 minutos** en segundo plano (también puedes comprobar manualmente pulsando **`vX.Y.Z`** arriba a la derecha).
+- **Actualización silenciosa en Windows**: descarga en segundo plano sin cerrar la app, **respeta la posición exacta de tu acceso directo** en el escritorio y reabre la ventana en el **mismo monitor, tamaño, pestaña y sección**.
+- **Actualización directa en Android**: si existe un nuevo `.apk` con versión superior, la app te avisa y permite descargarlo e instalarlo directamente.
 
 ---
 
@@ -247,22 +245,18 @@ npm run build
 
 # Generar instalador local en release/
 npm run dist
+```
 
 ### Build Android (Capacitor + ML Kit OCR)
 
 ```bash
-# Construir assets web
+# Construir assets web y sincronizar con proyecto Android
 npm run build:web
-
-# Sincronizar con proyecto Android
 npx cap sync android
 
-# Compilar APK debug (requiere Java 17+ y Android SDK)
+# Compilar APK (requiere Java 21 y Android SDK)
 cd android
-./gradlew.bat assembleDebug
-
-# El APK se genera en:
-# android/app/build/outputs/apk/debug/app-debug.apk
+./gradlew.bat assembleRelease
 ```
 
 ---

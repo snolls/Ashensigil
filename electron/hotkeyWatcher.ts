@@ -1,4 +1,4 @@
-import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
+import { spawn, execFileSync, ChildProcessWithoutNullStreams } from 'child_process';
 
 /**
  * Map a Sanctuary Codex hotkey string (e.g. "Mouse4", "Alt+MouseRight", "Ctrl+Shift+K", "numadd", "CapsLock")
@@ -243,10 +243,23 @@ export class NativeHotkeyWatcher {
 
   stop(): void {
     if (this.proc && !this.proc.killed) {
+      const pid = this.proc.pid;
       try {
-        this.proc.kill();
+        if (process.platform === 'win32' && pid) {
+          execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+            windowsHide: true,
+            stdio: 'ignore',
+            timeout: 1500,
+          });
+        } else {
+          this.proc.kill('SIGKILL');
+        }
       } catch {
-        // Ignore cleanup error
+        try {
+          this.proc.kill();
+        } catch {
+          // Ignore cleanup error
+        }
       }
     }
     this.proc = null;

@@ -24,14 +24,21 @@ import type {
 } from '../types/maxroll';
 
 declare const __APP_VERSION__: string;
+declare const __ANDROID_VERSION__: string;
 
 const PREFS_STORAGE_KEY = 'sc_mobile_prefs_v1';
-const GITHUB_LATEST_API = 'https://api.github.com/repos/snolls/Sanctuary-Codex/releases/latest';
-const GITHUB_RELEASES_URL = 'https://github.com/snolls/Sanctuary-Codex/releases/latest';
+const GITHUB_RELEASES_API = 'https://api.github.com/repos/snolls/Sanctuary-Codex/releases?per_page=20';
+const GITHUB_RELEASES_URL = 'https://github.com/snolls/Sanctuary-Codex/releases';
+
+function extractReleaseSemver(tagName: string): string {
+  return String(tagName || '')
+    .trim()
+    .replace(/^(?:android-)?v/i, '');
+}
 
 function compareSemver(a: string, b: string): number {
-  const pa = a.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const pb = b.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pa = extractReleaseSemver(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = extractReleaseSemver(b).split('.').map((n) => parseInt(n, 10) || 0);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
     const diff = (pa[i] || 0) - (pb[i] || 0);
     if (diff !== 0) return diff;
@@ -174,7 +181,12 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     emitBuildUpdated(updated as unknown as BuildDetailData);
   });
 
-  const currentVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.0.40';
+  const currentVersion =
+    typeof __ANDROID_VERSION__ === 'string'
+      ? __ANDROID_VERSION__
+      : typeof __APP_VERSION__ === 'string'
+        ? __APP_VERSION__
+        : '1.0.44';
   let updateState: AppUpdateState = {
     status: 'idle',
     currentVersion,
@@ -291,29 +303,57 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     updateState = { ...updateState, status: 'checking', manual, error: undefined };
     emitUpdateState(updateState);
     try {
-      const res = await coreFetch(GITHUB_LATEST_API, {
+      const res = await coreFetch(GITHUB_RELEASES_API, {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SanctuaryCodex-Android' },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json<any>();
-      const tag = String(json.tag_name || '').replace(/^v/i, '');
-      const assets = Array.isArray(json.assets) ? json.assets : [];
-      const apkAsset = assets.find((a: any) => typeof a?.name === 'string' && /\.apk$/i.test(a.name));
-      const releaseUrl = typeof json.html_url === 'string' ? json.html_url : GITHUB_RELEASES_URL;
-      const apkUrl = typeof apkAsset?.browser_download_url === 'string' ? apkAsset.browser_download_url : releaseUrl;
+      const list = await res.json<any[]>();
 
-      // Solo anunciar actualización para Android si el release trae un APK real.
-      // Así, si solo se publica un cambio de escritorio (.exe sin APK), Android no
-      // detectará "nueva versión" y no intentará instalar algo que no existe (y viceversa).
-      const hasApkAsset = Boolean(apkAsset?.browser_download_url);
-      if (tag && compareSemver(tag, currentVersion) > 0 && hasApkAsset) {
+      // Find the highest-version published release that actually includes an Android .apk asset
+      // (supports dedicated `android-vX.Y.Z` releases as well as legacy unified releases with .apk,
+      // while completely ignoring Windows-only `vX.Y.Z` desktop releases).
+      let bestCandidate: {
+        version: string;
+        releaseUrl: string;
+        apkUrl: string;
+        body?: string;
+        isAndroidTag: boolean;
+      } | null = null;
+
+      for (const rel of Array.isArray(list) ? list : []) {
+        if (!rel || rel.draft || rel.prerelease) continue;
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const apkAsset = assets.find(
+          (a: any) => typeof a?.name === 'string' && /\.apk$/i.test(a.name) && typeof a?.browser_download_url === 'string'
+        );
+        if (!apkAsset) continue;
+        const rawTag = String(rel.tag_name || '');
+        const ver = extractReleaseSemver(rawTag);
+        if (!ver) continue;
+        const isAndroidTag = /^android-v/i.test(rawTag);
+        if (
+          !bestCandidate ||
+          compareSemver(ver, bestCandidate.version) > 0 ||
+          (compareSemver(ver, bestCandidate.version) === 0 && isAndroidTag && !bestCandidate.isAndroidTag)
+        ) {
+          bestCandidate = {
+            version: ver,
+            releaseUrl: typeof rel.html_url === 'string' ? rel.html_url : GITHUB_RELEASES_URL,
+            apkUrl: apkAsset.browser_download_url,
+            body: typeof rel.body === 'string' ? rel.body : undefined,
+            isAndroidTag,
+          };
+        }
+      }
+
+      if (bestCandidate && compareSemver(bestCandidate.version, currentVersion) > 0) {
         updateState = {
           status: 'available',
           currentVersion,
-          availableVersion: tag,
-          releaseNotes: typeof json.body === 'string' ? json.body : undefined,
-          releaseUrl,
-          apkDownloadUrl: apkUrl,
+          availableVersion: bestCandidate.version,
+          releaseNotes: bestCandidate.body,
+          releaseUrl: bestCandidate.releaseUrl,
+          apkDownloadUrl: bestCandidate.apkUrl,
           manual,
           isPackaged: isNative,
         };

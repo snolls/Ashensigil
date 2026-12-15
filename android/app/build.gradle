@@ -3,8 +3,8 @@ apply plugin: 'com.android.application'
 import groovy.json.JsonSlurper
 
 def pkgFile = file('../../package.json')
-def pkgJson = pkgFile.exists() ? new JsonSlurper().parseText(pkgFile.text) : [version: '1.0.40']
-def appVersionName = (pkgJson.version ?: '1.0.40').toString()
+def pkgJson = pkgFile.exists() ? new JsonSlurper().parseText(pkgFile.text) : [version: '1.0.44', androidVersion: '1.0.44']
+def appVersionName = (pkgJson.androidVersion ?: pkgJson.version ?: '1.0.44').toString()
 def verParts = appVersionName.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
 def computedVersionCode = (verParts.size() > 0 ? verParts[0] : 1) * 10000 +
                           (verParts.size() > 1 ? verParts[1] : 0) * 100 +

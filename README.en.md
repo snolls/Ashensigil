@@ -165,6 +165,23 @@ Engineered to stay open alongside Diablo IV with zero FPS impact — even on low
 
 ---
 
+## 📱 Android Install (Phone / Tablet — Console PS5 & Xbox)
+
+**Sanctuary Codex** also ships a native **Android 8.0+** app tailored for **console (PS5 / Xbox)** and mobile players: includes live Tier Lists, Build Guides, touch-enabled Skill Trees & Paragon Boards (`pinch-to-zoom`), Farming Checklist, and a **100% offline Camera / Gallery Item Scanner & Comparator**.
+
+### Requirements
+- **Android 8.0 Oreo or higher** (API 26+)
+- **Camera** (for scanning items directly from your TV or monitor locally)
+- **"Install unknown apps"** permission enabled on Android
+
+### How to install the APK
+1. Open **[GitHub Releases](https://github.com/snolls/Sanctuary-Codex/releases)** and select the latest **Android** release (tagged **`android-v*`** or the latest release containing an `.apk`).
+2. Download the **`.apk`** file (`Sanctuary-Codex-Android-<version>.apk` or `app-release.apk`).
+3. Tap the downloaded `.apk` on your phone or tablet and select **Install**.
+4. Grant camera permission when scanning your first item.
+
+---
+
 ## 🛡️ Security & Verification (VirusTotal / SHA-256)
 
 - **100% open source & transparent**: you can audit the complete source code directly in this repository.
@@ -196,11 +213,12 @@ Get-FileHash .\Sanctuary-Codex-Setup-1.0.31.exe -Algorithm SHA256
 
 ---
 
-## 🔄 Automatic Updates
+## 🔄 Automatic Updates (Independent Windows & Android Channels)
 
-- **Periodic checks**: **Sanctuary Codex** checks for new releases on launch and automatically every **30 minutes** in the background (you can also check manually by clicking the **`vX.Y.Z`** button in the top-right bar).
-- **Non-blocking downloads**: always asks before downloading and shows progress in a floating card so you never have to pause using the app.
-- **Silent install & session restore**: skips the installer wizard on updates, **keeps your desktop shortcut right where you placed it**, and reopens on the **exact same monitor, window size, position, tab, and section**.
+- **Separate platform channels**: **Windows (`v*`)** and **Android (`android-v*`)** releases are published and checked independently — pushing a PC-only update never triggers false update prompts on Android (and vice versa).
+- **Periodic checks**: **Sanctuary Codex** checks for updates for your platform on launch and every **30 minutes** in the background (or manually via the **`vX.Y.Z`** button in the top-right bar).
+- **Silent Windows updates**: downloads in the background without interrupting your session, **keeps your desktop shortcut right where you placed it**, and restores the exact monitor, window bounds, tab, and section.
+- **Direct Android updates**: whenever a newer `.apk` release is published, the Android app notifies you and downloads/installs it cleanly.
 
 ---
 
@@ -227,6 +245,18 @@ npm run build
 
 # Build local Windows installer in release/
 npm run dist
+```
+
+### Android Build (Capacitor + ML Kit OCR)
+
+```bash
+# Build web assets & sync Capacitor Android project
+npm run build:web
+npx cap sync android
+
+# Build APK (requires Java 21 & Android SDK)
+cd android
+./gradlew assembleRelease
 ```
 
 ---

@@ -59,11 +59,13 @@ function compareSemver(a: string, b: string): number {
 
 export class AppUpdaterManager {
   private getWindow: () => BrowserWindow | null;
+  private onBeforeQuitInstall?: () => void;
   private state: AppUpdateState;
   private manualCheck = false;
 
-  constructor(getWindow: () => BrowserWindow | null, cache?: DiskCache) {
+  constructor(getWindow: () => BrowserWindow | null, cache?: DiskCache, onBeforeQuitInstall?: () => void) {
     this.getWindow = getWindow;
+    this.onBeforeQuitInstall = onBeforeQuitInstall;
     const curVer = app.getVersion();
     let justUpdatedFrom: string | undefined;
 
@@ -204,10 +206,10 @@ export class AppUpdaterManager {
       return this.state;
     }
 
-    // Unpackaged dev fallback: query GitHub Releases API directly so update detection works everywhere
+    // Unpackaged dev fallback: query GitHub Releases list and pick ONLY Desktop releases (skip android-v* tags)
     this.emit({ status: 'checking', manual });
     try {
-      const res = await fetch(RELEASES_API, {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=15`, {
         headers: {
           'User-Agent': 'Sanctuary-Codex-Updater',
           Accept: 'application/vnd.github+json',
@@ -219,14 +221,21 @@ export class AppUpdaterManager {
         return this.state;
       }
       if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
-      const rel = (await res.json()) as any;
-      const latestTag = String(rel.tag_name || '').replace(/^v/i, '');
-      if (latestTag && compareSemver(latestTag, app.getVersion()) > 0) {
+      const list = (await res.json()) as any[];
+      const desktopRel = (Array.isArray(list) ? list : []).find((r) => {
+        if (!r || r.draft || r.prerelease) return false;
+        const tag = String(r.tag_name || '');
+        if (/^android-/i.test(tag)) return false;
+        const assets = Array.isArray(r.assets) ? r.assets : [];
+        return assets.some((a: any) => typeof a?.name === 'string' && /\.exe$/i.test(a.name));
+      });
+      const latestTag = String(desktopRel?.tag_name || '').replace(/^v/i, '');
+      if (desktopRel && latestTag && compareSemver(latestTag, app.getVersion()) > 0) {
         this.emit({
           status: 'available',
           availableVersion: latestTag,
-          releaseNotes: stripHtmlNotes(rel.body || ''),
-          releaseUrl: rel.html_url || RELEASES_PAGE,
+          releaseNotes: stripHtmlNotes(desktopRel.body || ''),
+          releaseUrl: desktopRel.html_url || RELEASES_PAGE,
           manual,
         });
       } else {
@@ -280,9 +289,17 @@ export class AppUpdaterManager {
 
   quitAndInstall(): void {
     if (app.isPackaged && this.state.status === 'downloaded') {
+      // Release all child PowerShell processes, shortcuts, and windows cleanly BEFORE launching NSIS
+      try {
+        this.onBeforeQuitInstall?.();
+      } catch {
+        // Ignore cleanup errors
+      }
       // isSilent = true -> applies update silently in-place without re-running the NSIS wizard
       // isForceRunAfter = true -> automatically relaunches Sanctuary Codex right after patching
-      autoUpdater.quitAndInstall(true, true);
+      setImmediate(() => {
+        autoUpdater.quitAndInstall(true, true);
+      });
     }
   }
 }
