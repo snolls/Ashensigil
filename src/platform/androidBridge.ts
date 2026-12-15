@@ -30,10 +30,9 @@ const PREFS_STORAGE_KEY = 'sc_mobile_prefs_v1';
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/snolls/Sanctuary-Codex/releases?per_page=20';
 const GITHUB_RELEASES_URL = 'https://github.com/snolls/Sanctuary-Codex/releases';
 
-function extractReleaseSemver(tagName: string): string {
-  return String(tagName || '')
-    .trim()
-    .replace(/^(?:android-)?v/i, '');
+function extractReleaseSemver(input: string): string {
+  const m = String(input || '').match(/(\d+\.\d+\.\d+)/);
+  return m ? m[1] : '';
 }
 
 function compareSemver(a: string, b: string): number {
@@ -414,14 +413,32 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     getUpdateState: async () => updateState,
     checkForUpdates: (manual = true) => checkForApkUpdates(manual),
     downloadUpdate: async () => {
-      updateState = { ...updateState, status: 'downloading', error: undefined };
+      updateState = { ...updateState, status: 'downloading', progress: 0, error: undefined };
       emitUpdateState(updateState);
+      let progressSub: { remove: () => Promise<void> } | null = null;
       try {
         const targetUrl = updateState.apkDownloadUrl || updateState.releaseUrl || GITHUB_RELEASES_URL;
         if (isNative) {
-          // Descargar e instalar automáticamente usando el plugin nativo
-          await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
-          updateState = { ...updateState, status: 'installed' as AppUpdateState['status'], error: undefined };
+          progressSub = await ApkUpdater.addListener('downloadProgress', (ev) => {
+            updateState = {
+              ...updateState,
+              status: 'downloading',
+              progress: typeof ev?.progress === 'number' ? ev.progress : updateState.progress,
+            };
+            emitUpdateState(updateState);
+          });
+          const res = await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
+          if (res?.needsPermission) {
+            updateState = {
+              ...updateState,
+              status: 'downloaded',
+              progress: 100,
+              error:
+                'Activa "Permitir desde esta fuente" en Ajustes de Android y pulsa de nuevo Instalar.',
+            };
+          } else {
+            updateState = { ...updateState, status: 'downloaded', progress: 100, error: undefined };
+          }
         } else {
           window.open(targetUrl, '_blank', 'noopener,noreferrer');
           updateState = { ...updateState, status: 'available', error: undefined };
@@ -430,12 +447,30 @@ export async function ensureCrossPlatformApi(): Promise<void> {
       } catch (err: any) {
         updateState = { ...updateState, status: 'error', error: err?.message || 'Error descargando actualización' };
         emitUpdateState(updateState);
+      } finally {
+        if (progressSub) {
+          void progressSub.remove().catch(() => {});
+        }
       }
     },
     installUpdate: async () => {
       const targetUrl = updateState.apkDownloadUrl || updateState.releaseUrl || GITHUB_RELEASES_URL;
       if (isNative) {
-        await ApkUpdater.downloadAndInstallApk({ url: targetUrl });
+        try {
+          const res = await ApkUpdater.installCachedApk();
+          if (res?.needsPermission) {
+            updateState = {
+              ...updateState,
+              status: 'downloaded',
+              error:
+                'Activa "Permitir desde esta fuente" en Ajustes de Android y pulsa de nuevo Instalar.',
+            };
+            emitUpdateState(updateState);
+          }
+        } catch {
+          // If cached APK was cleared by Android, re-download cleanly
+          await api.downloadUpdate();
+        }
       } else {
         window.open(targetUrl, '_blank', 'noopener,noreferrer');
       }
