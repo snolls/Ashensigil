@@ -24,6 +24,38 @@
     ${EndIf}
   !macroend
 
+  # Fallback when upgrading from older versions (e.g. v1.0.42) installed on a non-C: drive
+  # (like D:\Sanctuary Codex): their baked-in un.atomicRMDir fails cross-drive Rename() with
+  # exit code 2. Cleanly terminate lingering processes and remove $INSTDIR directly so the
+  # upgrade completes without aborting.
+  !macro customUnInstallCheck
+    ${If} $R0 != 0
+      nsExec::ExecToStack 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /T'
+      Pop $0
+      Pop $1
+      Sleep 350
+      ${If} "$INSTDIR" != ""
+        SetOutPath $TEMP
+        RMDir /r "$INSTDIR"
+      ${EndIf}
+      ClearErrors
+    ${EndIf}
+  !macroend
+
+  !macro customUnInstallCheckCurrentUser
+    ${If} $R0 != 0
+      nsExec::ExecToStack 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /T'
+      Pop $0
+      Pop $1
+      Sleep 350
+      ${If} "$INSTDIR" != ""
+        SetOutPath $TEMP
+        RMDir /r "$INSTDIR"
+      ${EndIf}
+      ClearErrors
+    ${EndIf}
+  !macroend
+
   !macro customWelcomePage
     !insertmacro skipPageIfUpdated
     !insertmacro MUI_PAGE_WELCOME
@@ -90,5 +122,12 @@
         ${EndIf}
       ${EndIf}
     ${EndIf}
+  !macroend
+!else
+  # Uninstaller build: override default un.atomicRMDir which calls Rename($INSTDIR -> $PLUGINSDIR on C:\Temp)
+  # and ALWAYS fails with exit code 2 when the app is installed on another drive (e.g. D:\).
+  !macro customRemoveFiles
+    SetOutPath $TEMP
+    RMDir /r $INSTDIR
   !macroend
 !endif

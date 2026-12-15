@@ -1,7 +1,7 @@
-## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.49
+## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.50
 
 ### 🔄 Arreglo definitivo de actualizaciones en Windows
-- **Solucionado el error `: 2` al actualizar versiones previas**: la aplicación ahora cierra limpiamente todos sus procesos auxiliares antes de lanzar el instalador, evitando bloqueos de archivos al sustituir versiones antiguas (como `v1.0.42` → `v1.0.49`).
+- **Solucionado el error `: 2` al actualizar instalaciones en otras unidades (como `D:\`)**: corregido el desinstalador y el proceso de actualización para que funcione sin errores independientemente del disco donde esté instalada la aplicación (como `D:\Sanctuary Codex`), tanto desde versiones anteriores (`v1.0.42` → `v1.0.50`) como en futuras actualizaciones.
 - **Asistente y acceso directo restaurados**: en instalaciones nuevas vuelves a poder elegir carpeta y accesos directos (Escritorio / Menú Inicio), mientras que en actualizaciones silenciosas se mantiene la posición exacta de tu acceso directo sin borrarlo.
 
 ### 🔀 Releases y auto-actualizaciones independientes (Windows vs Android)
