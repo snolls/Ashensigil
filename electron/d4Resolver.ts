@@ -1451,8 +1451,34 @@ export class D4GameDatabase {
     }
   }
 
+  private lastAutoRefreshMs = 0;
+
+  needsRefreshForPlanner(profiles: any[], allItemsMap: Record<string, any>): boolean {
+    if (!this.rawData) return true;
+    if (Date.now() - this.lastAutoRefreshMs < 10 * 60 * 1000) return false;
+
+    const knownWarPlans = Array.isArray(this.rawData.warPlans) ? this.rawData.warPlans.length : 0;
+    for (const prof of profiles || []) {
+      if (Array.isArray(prof?.warPlans) && prof.warPlans.length > knownWarPlans) {
+        this.lastAutoRefreshMs = Date.now();
+        return true;
+      }
+    }
+
+    for (const rawGear of Object.values(allItemsMap || {})) {
+      if (!rawGear || typeof rawGear !== 'object') continue;
+      const hNid = (rawGear as any).horadric?.nid;
+      if (typeof hNid === 'number' && !this.affixByNid.has(hNid)) {
+        this.lastAutoRefreshMs = Date.now();
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   private async loadCoreData(forceRefresh: boolean): Promise<void> {
-    const cacheKey = 'data_min_slim_v7';
+    const cacheKey = 'data_min_slim_v8';
     const age = Date.now() - this.cache.getMtimeMs('gamedb', cacheKey);
     const cached = this.cache.readJson<RawGameData>('gamedb', cacheKey);
 
@@ -1462,8 +1488,11 @@ export class D4GameDatabase {
     }
 
     try {
-      const res = await coreFetch(`${CDN_BASE}/game/data.min.json`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      const res = await coreFetch(`${CDN_BASE}/game/data.min.json?v=${Date.now()}`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Cache-Control': 'no-cache',
+        },
         signal: AbortSignal.timeout(20_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1480,7 +1509,7 @@ export class D4GameDatabase {
   }
 
   private async loadStrings(lang: GameLanguage, forceRefresh: boolean): Promise<void> {
-    const cacheKey = `strings_slim_v3_${lang}`;
+    const cacheKey = `strings_slim_v4_${lang}`;
     const age = Date.now() - this.cache.getMtimeMs('gamedb', cacheKey);
     const cached = this.cache.readJson<RawStringsData>('gamedb', cacheKey);
 
@@ -1490,8 +1519,11 @@ export class D4GameDatabase {
     }
 
     try {
-      const res = await coreFetch(`${CDN_BASE}/game/data.${lang}.json`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      const res = await coreFetch(`${CDN_BASE}/game/data.${lang}.json?v=${Date.now()}`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Cache-Control': 'no-cache',
+        },
         signal: AbortSignal.timeout(20_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

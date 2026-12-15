@@ -227,7 +227,7 @@ const CLASS_DISPLAY_NAMES_EN: Record<string, string> = {
 };
 
 const TIER_CACHE_VERSION = 'v3';
-const BUILD_CACHE_VERSION = 'v12';
+const BUILD_CACHE_VERSION = 'v13';
 const BOSS_CACHE_VERSION = 'v3';
 const HUB_CACHE_VERSION = 'v3';
 
@@ -774,6 +774,9 @@ export class MaxrollScraper {
 
         const rawProfiles: any[] = Array.isArray(pData.profiles) ? pData.profiles : [];
         const allItemsMap = pData.items || {};
+        if (!force && this.db.needsRefreshForPlanner(rawProfiles, allItemsMap)) {
+          await this.db.ensureLoaded(lang, true);
+        }
         for (const prof of rawProfiles) {
           variants.push(this.db.resolveProfileVariant(prof, allItemsMap, lang, bossSourcesByItemNid));
         }
