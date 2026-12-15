@@ -51,6 +51,13 @@ jobs:
           $exeName = if ($exeMatch.Success) { $exeMatch.Groups[1].Value.Trim() } else { "Sanctuary-Codex-Setup.exe" }
           $sizeMb = if ($sizeMatch.Success) { [math]::Round([double]$sizeMatch.Groups[1].Value / 1MB, 1) } else { 0 }
 
+          $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
+          $androidVer = if ($pkg.androidVersion) { "$($pkg.androidVersion)" } else { "1.0.45" }
+          $androidTag = "android-v$androidVer"
+          $androidApkUrl = "https://github.com/snolls/Sanctuary-Codex/releases/download/$androidTag/Sanctuary-Codex-Android-$androidVer.apk"
+          $androidRelUrl = "https://github.com/snolls/Sanctuary-Codex/releases/tag/$androidTag"
+          $androidAllUrl = "https://github.com/snolls/Sanctuary-Codex/releases?q=android-v"
+
           $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Sanctuary Codex para Windows." }
 
           $body = @"
@@ -63,7 +70,10 @@ jobs:
           2. Ejecuta el asistente de instalación y elige ubicación y accesos directos.
           3. Si ya tienes una versión instalada, la app detectará **$tag** automáticamente y actualizará en segundo plano.
 
-          > 📱 *Las versiones de Android se publican en releases independientes con etiqueta `android-v*` para no avisar de actualizaciones innecesarias entre plataformas.*
+          ### 📱 ¿Buscas la versión de Android (APK para móvil / tablet / consola)?
+          - ⬇️ **[Descargar Sanctuary-Codex-Android-$androidVer.apk (v$androidVer)]($androidApkUrl)**
+          - 📋 **[Ver notas de la versión Android ($androidTag)]($androidRelUrl)** · **[Todas las versiones Android]($androidAllUrl)**
+          - *(Android y Windows usan canales independientes para evitar falsos avisos de actualización entre plataformas.)*
           "@
 
           Set-Content -Path "release/GENERATED_NOTES.md" -Value $body -Encoding UTF8
