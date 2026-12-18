@@ -156,6 +156,19 @@ export interface ResolvedTreeGraphNode {
   ranks: number;
   maxRanks?: number;
   iconUrl: string | null;
+  orderNumbers?: number[];
+}
+
+export interface ResolvedLevelingPathEntry {
+  stepNumber: number;
+  levelLabel: string;
+  nodeKey: string;
+  nodeId: number;
+  name: string;
+  kind: 'active' | 'upgrade' | 'passive';
+  rankAtStep: number;
+  maxRanks?: number;
+  iconUrl: string | null;
 }
 
 export interface ResolvedTreeGraphEdge {
@@ -163,6 +176,7 @@ export interface ResolvedTreeGraphEdge {
   to: string;
   corners?: { x: number; y: number }[];
   active: boolean;
+  isSpine?: boolean;
 }
 
 export interface ResolvedTreeGraph {
@@ -175,6 +189,7 @@ export interface ResolvedTreeGraph {
   totalPoints: number;
   nodes: ResolvedTreeGraphNode[];
   edges: ResolvedTreeGraphEdge[];
+  levelingPath?: ResolvedLevelingPathEntry[];
 }
 
 export interface ResolvedSkillTreeStep {
@@ -2193,9 +2208,14 @@ export class D4GameDatabase {
 
     // Count occurrences of each node ID -> allocated ranks
     const countByNodeId = new Map<number, number>();
-    for (const nid of nodeIds) {
+    const orderByNodeId = new Map<number, number[]>();
+    for (let i = 0; i < nodeIds.length; i++) {
+      const nid = nodeIds[i];
       if (typeof nid !== 'number') continue;
       countByNodeId.set(nid, (countByNodeId.get(nid) || 0) + 1);
+      const list = orderByNodeId.get(nid);
+      if (list) list.push(i + 1);
+      else orderByNodeId.set(nid, [i + 1]);
     }
 
     // First pass: collect active mods and total ranks per power so skill descriptions evaluate Mod(id) & sLevel!
@@ -2345,9 +2365,14 @@ export class D4GameDatabase {
     const rewards = this.rawData?.skillTreeRewards || {};
 
     const countByNodeId = new Map<number, number>();
-    for (const nid of nodeIds) {
+    const orderByNodeId = new Map<number, number[]>();
+    for (let i = 0; i < nodeIds.length; i++) {
+      const nid = nodeIds[i];
       if (typeof nid !== 'number') continue;
       countByNodeId.set(nid, (countByNodeId.get(nid) || 0) + 1);
+      const list = orderByNodeId.get(nid);
+      if (list) list.push(i + 1);
+      else orderByNodeId.set(nid, [i + 1]);
     }
 
     const activeNodeKeys = new Set<string>();
@@ -2518,7 +2543,53 @@ export class D4GameDatabase {
       }
     }
 
-    // Mark joint (root===2) nodes as active if any connected neighbor is active
+    // Attach leveling order numbers to allocated nodes and build point-by-point levelingPath
+    const nodeByKey = new Map<string, ResolvedTreeGraphNode>();
+    const nodeById = new Map<number, ResolvedTreeGraphNode>();
+    for (const gn of graphNodes) {
+      nodeByKey.set(gn.key, gn);
+      if (gn.kind !== 'root') {
+        const orders = orderByNodeId.get(gn.id);
+        if (orders && orders.length > 0) gn.orderNumbers = orders;
+        if (!nodeById.has(gn.id)) nodeById.set(gn.id, gn);
+      }
+    }
+
+    let levelingPath: ResolvedLevelingPathEntry[] | undefined;
+    if (theme === 'skill' && nodeIds.length > 0) {
+      const runningRanks = new Map<number, number>();
+      const entries: ResolvedLevelingPathEntry[] = [];
+      for (let i = 0; i < nodeIds.length; i++) {
+        const nid = nodeIds[i];
+        if (typeof nid !== 'number') continue;
+        const gn = nodeById.get(nid);
+        if (!gn || gn.kind === 'root') continue;
+        const nextRank = (runningRanks.get(nid) || 0) + 1;
+        runningRanks.set(nid, nextRank);
+        const levelLabel =
+          i < 59
+            ? lang === 'eses'
+              ? `Nv. ${i + 2}`
+              : `Lv. ${i + 2}`
+            : lang === 'eses'
+              ? `Renombre +${i - 58}`
+              : `Renown +${i - 58}`;
+        entries.push({
+          stepNumber: i + 1,
+          levelLabel,
+          nodeKey: gn.key,
+          nodeId: gn.id,
+          name: gn.name,
+          kind: gn.kind,
+          rankAtStep: nextRank,
+          maxRanks: gn.maxRanks,
+          iconUrl: gn.iconUrl,
+        });
+      }
+      if (entries.length > 0) levelingPath = entries;
+    }
+
+    // Build adjacency and propagate active path cleanly across multi-hop joint chains from cluster roots
     const adj = new Map<string, string[]>();
     for (const conn of tree.connections || []) {
       const a = String(conn.a);
@@ -2528,10 +2599,56 @@ export class D4GameDatabase {
       adj.get(a)!.push(b);
       adj.get(b)!.push(a);
     }
+
+    // Multi-source BFS from all cluster roots (root === 1) to trace exact parent paths
+    const parentOf = new Map<string, string | null>();
+    const clusterOf = new Map<string, string>();
+    const queue: string[] = [];
     for (const gn of graphNodes) {
-      if (gn.nodeStyle === 'joint') {
+      if (gn.kind === 'root' && gn.nodeStyle !== 'joint') {
+        parentOf.set(gn.key, null);
+        clusterOf.set(gn.key, gn.key);
+        queue.push(gn.key);
+      }
+    }
+    let qHead = 0;
+    while (qHead < queue.length) {
+      const cur = queue[qHead++];
+      const curCluster = clusterOf.get(cur)!;
+      for (const nb of adj.get(cur) || []) {
+        if (!parentOf.has(nb)) {
+          parentOf.set(nb, cur);
+          clusterOf.set(nb, curCluster);
+          queue.push(nb);
+        }
+      }
+    }
+
+    // Walk back from every allocated non-root node to its cluster root, activating all joints along the path
+    const activeClusters = new Set<string>();
+    for (const gn of graphNodes) {
+      if (gn.ranks > 0 && gn.kind !== 'root') {
+        const cl = clusterOf.get(gn.key);
+        if (cl) activeClusters.add(cl);
+        let cur: string | null | undefined = parentOf.get(gn.key);
+        let guard = 0;
+        while (cur && guard++ < 40) {
+          const pNode = nodeByKey.get(cur);
+          if (pNode && pNode.nodeStyle === 'joint') {
+            pNode.ranks = 1;
+            activeNodeKeys.add(cur);
+          }
+          cur = parentOf.get(cur);
+        }
+      }
+    }
+
+    // Fallback for any disconnected joint directly bridging two active nodes
+    for (const gn of graphNodes) {
+      if (gn.nodeStyle === 'joint' && !activeNodeKeys.has(gn.key)) {
         const neighbors = adj.get(gn.key) || [];
-        if (neighbors.some((nk) => activeNodeKeys.has(nk))) {
+        const activeNbs = neighbors.filter((nk) => activeNodeKeys.has(nk));
+        if (activeNbs.length >= 2) {
           gn.ranks = 1;
           activeNodeKeys.add(gn.key);
         }
@@ -2539,15 +2656,43 @@ export class D4GameDatabase {
     }
 
     const edges: ResolvedTreeGraphEdge[] = [];
+    const edgeSeen = new Set<string>();
     for (const conn of tree.connections || []) {
       const from = String(conn.a);
       const to = String(conn.b);
+      const pairKey = from < to ? `${from}|${to}` : `${to}|${from}`;
+      edgeSeen.add(pairKey);
       edges.push({
         from,
         to,
         corners: conn.c,
         active: activeNodeKeys.has(from) && activeNodeKeys.has(to),
       });
+    }
+
+    // Add central vertical cluster spine edges for Skill Trees (Basic -> Core -> ... -> Ultimate)
+    // so the full connecting path flows continuously down the tree like the original Diablo IV / Maxroll tree
+    if (theme === 'skill') {
+      const clusterRoots = graphNodes
+        .filter((gn) => gn.nodeStyle === 'root-v2')
+        .sort((a, b) => a.y - b.y);
+      let maxActiveClusterIdx = 0;
+      clusterRoots.forEach((cr, idx) => {
+        if (activeClusters.has(cr.key)) maxActiveClusterIdx = idx;
+      });
+      for (let i = 0; i < clusterRoots.length - 1; i++) {
+        const a = clusterRoots[i].key;
+        const b = clusterRoots[i + 1].key;
+        const pairKey = a < b ? `${a}|${b}` : `${b}|${a}`;
+        if (edgeSeen.has(pairKey)) continue;
+        edgeSeen.add(pairKey);
+        edges.push({
+          from: a,
+          to: b,
+          active: i < maxActiveClusterIdx,
+          isSpine: true,
+        });
+      }
     }
 
     return {
@@ -2560,6 +2705,7 @@ export class D4GameDatabase {
       totalPoints: nodeIds.length,
       nodes: graphNodes,
       edges,
+      levelingPath,
     };
   }
 

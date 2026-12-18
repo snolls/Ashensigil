@@ -227,7 +227,7 @@ const CLASS_DISPLAY_NAMES_EN: Record<string, string> = {
 };
 
 const TIER_CACHE_VERSION = 'v3';
-const BUILD_CACHE_VERSION = 'v13';
+const BUILD_CACHE_VERSION = 'v14';
 const BOSS_CACHE_VERSION = 'v3';
 const HUB_CACHE_VERSION = 'v3';
 

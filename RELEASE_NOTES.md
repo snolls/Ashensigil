@@ -1,8 +1,9 @@
-## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.51
+## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.52
 
-### 🗺️ Planes de Guerra completos (9 pestañas y árboles corregidos)
-- **Todas las pestañas y nodos al día**: corregida la sincronización de datos del parche actual de Diablo IV para mostrar las 9 pestañas completas de **Planes de Guerra** (incluyendo *Tácticas de plan de guerra* y *Favores de Tyrael*) con todos sus nodos y conexiones correctamente alineados.
+### 🧭 Camino de leveo (Mostrar / Ocultar) en el Árbol de Habilidades
+- **Nuevo botón `Mostrar / Ocultar camino de leveo`**: al activarlo, el árbol muestra las insignias de orden (`#1`, `#2-3`, ...) directamente sobre cada habilidad asignada y despliega una barra interactiva paso a paso (`Nv. 2` → `Nv. 60` + `Renombre`).
+- **Enfoque directo al hacer clic**: pulsa cualquier paso del camino de leveo para centrar y resaltar automáticamente ese nodo en el árbol.
 
-### ✨ Afijos Horádricos resueltos en español e inglés
-- **Adiós a los códigos `Afijo #...`**: los nuevos afijos horádricos de joyería y conjunto se muestran ahora con su nombre y descripción oficial completa en lugar de identificadores numéricos.
-- **Auto-actualización inteligente de datos**: si un parche futuro de Diablo IV introduce nuevos afijos o árboles de Planes de Guerra, la aplicación refresca automáticamente su base de datos en el acto.
+### 🌳 Camino completo y arrastre fluido en el Árbol de Habilidades
+- **Recorrido completo iluminado**: corregida la propagación de conexiones entre nodos intermedios y añadida la columna vertebral central entre núcleos (*Básica → Principal → ... → Definitiva*) para mostrar todo el recorrido igual que en el árbol original.
+- **Arrastre corregido fuera de pantalla completa**: mover el árbol de habilidades con el ratón ahora funciona de forma fluida también en vista normal (no solo en pantalla completa), sin cortarse al acercarse al borde.

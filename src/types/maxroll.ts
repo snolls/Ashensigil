@@ -184,6 +184,19 @@ export interface ResolvedTreeGraphNode {
   ranks: number;
   maxRanks?: number;
   iconUrl: string | null;
+  orderNumbers?: number[];
+}
+
+export interface ResolvedLevelingPathEntry {
+  stepNumber: number;
+  levelLabel: string;
+  nodeKey: string;
+  nodeId: number;
+  name: string;
+  kind: 'active' | 'upgrade' | 'passive';
+  rankAtStep: number;
+  maxRanks?: number;
+  iconUrl: string | null;
 }
 
 export interface ResolvedTreeGraphEdge {
@@ -191,6 +204,7 @@ export interface ResolvedTreeGraphEdge {
   to: string;
   corners?: { x: number; y: number }[];
   active: boolean;
+  isSpine?: boolean;
 }
 
 export interface ResolvedTreeGraph {
@@ -203,6 +217,7 @@ export interface ResolvedTreeGraph {
   totalPoints: number;
   nodes: ResolvedTreeGraphNode[];
   edges: ResolvedTreeGraphEdge[];
+  levelingPath?: ResolvedLevelingPathEntry[];
 }
 
 export interface ResolvedSkillTreeStep {

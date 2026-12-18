@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ZoomIn, ZoomOut, Maximize2, Minimize2, Filter, Expand } from 'lucide-react';
-import { GameLanguage, ResolvedTreeGraph, ResolvedTreeGraphNode } from '../types/maxroll';
+import { ZoomIn, ZoomOut, Maximize2, Minimize2, Filter, Expand, ListOrdered } from 'lucide-react';
+import { GameLanguage, ResolvedLevelingPathEntry, ResolvedTreeGraph, ResolvedTreeGraphNode } from '../types/maxroll';
 import { tr } from '../i18n/ui';
 
 interface InteractiveNodeTreeProps {
@@ -75,15 +75,68 @@ function getTreeNodeClass(node: ResolvedTreeGraphNode, theme: 'skill' | 'mercena
   return parts.join(' ');
 }
 
+function formatOrderBadge(orders?: number[]): string {
+  if (!orders || orders.length === 0) return '';
+  if (orders.length === 1) return `#${orders[0]}`;
+  const first = orders[0];
+  const last = orders[orders.length - 1];
+  const isContiguous = last - first + 1 === orders.length;
+  return isContiguous ? `#${first}-${last}` : `#${first}+`;
+}
+
+interface GroupedLevelingStep {
+  key: string;
+  startStep: number;
+  endStep: number;
+  levelRange: string;
+  nodeKey: string;
+  name: string;
+  kind: 'active' | 'upgrade' | 'passive';
+  startRank: number;
+  endRank: number;
+  maxRanks?: number;
+  iconUrl: string | null;
+}
+
+function groupLevelingPath(entries: ResolvedLevelingPathEntry[]): GroupedLevelingStep[] {
+  const groups: GroupedLevelingStep[] = [];
+  for (const e of entries) {
+    const prev = groups[groups.length - 1];
+    if (prev && prev.nodeKey === e.nodeKey && prev.endStep + 1 === e.stepNumber) {
+      prev.endStep = e.stepNumber;
+      prev.endRank = e.rankAtStep;
+      const startNum = prev.levelRange.split('–')[0];
+      prev.levelRange = `${startNum}–${e.levelLabel.replace(/^(?:Nv\.|Lv\.|Renombre|Renown)\s*/i, '')}`;
+    } else {
+      groups.push({
+        key: `${e.stepNumber}-${e.nodeKey}`,
+        startStep: e.stepNumber,
+        endStep: e.stepNumber,
+        levelRange: e.levelLabel,
+        nodeKey: e.nodeKey,
+        name: e.name,
+        kind: e.kind,
+        startRank: e.rankAtStep,
+        endRank: e.rankAtStep,
+        maxRanks: e.maxRanks,
+        iconUrl: e.iconUrl,
+      });
+    }
+  }
+  return groups;
+}
+
 const TreeGraphScene: React.FC<{
   nodes: ResolvedTreeGraphNode[];
-  edges: { pathD: string; active: boolean }[];
+  edges: { pathD: string; active: boolean; isSpine?: boolean }[];
   theme: 'skill' | 'mercenary' | 'warplan';
   classBgUrl?: string;
   svgBounds: { minX: number; minY: number; width: number; height: number };
+  showOrderBadges: boolean;
+  focusedNodeKey: string | null;
   onHoverNode: (info: HoveredTreeNode | null) => void;
   onPinNode: (info: HoveredTreeNode) => void;
-}> = React.memo(({ nodes, edges, theme, classBgUrl, svgBounds, onHoverNode, onPinNode }) => {
+}> = React.memo(({ nodes, edges, theme, classBgUrl, svgBounds, showOrderBadges, focusedNodeKey, onHoverNode, onPinNode }) => {
   return (
     <>
       {/* Original 2560x5120 Blizzard Skill Tree artwork positioned INSIDE transform layer for 1:1 node alignment */}
@@ -114,10 +167,10 @@ const TreeGraphScene: React.FC<{
             d={e.pathD}
             fill="none"
             stroke={e.active ? '#b91c1c' : '#3a3448'}
-            strokeWidth={e.active ? 9 : 4}
+            strokeWidth={e.isSpine ? (e.active ? 14 : 6) : e.active ? 9 : 4}
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={e.active ? 0.95 : 0.58}
+            opacity={e.active ? 0.95 : e.isSpine ? 0.45 : 0.58}
           />
         ))}
         {edges
@@ -127,11 +180,11 @@ const TreeGraphScene: React.FC<{
               key={`glow-${idx}`}
               d={e.pathD}
               fill="none"
-              stroke="#ef4444"
-              strokeWidth={3}
+              stroke={e.isSpine ? '#f87171' : '#ef4444'}
+              strokeWidth={e.isSpine ? 5 : 3}
               strokeLinecap="round"
               strokeLinejoin="round"
-              opacity={0.9}
+              opacity={0.92}
             />
           ))}
       </svg>
@@ -139,6 +192,8 @@ const TreeGraphScene: React.FC<{
       {nodes.map((node) => {
         const isJoint = node.nodeStyle === 'joint';
         const isActive = node.ranks > 0;
+        const isFocused = focusedNodeKey === node.key;
+        const orderLabel = showOrderBadges && !isJoint && isActive && node.kind !== 'root' ? formatOrderBadge(node.orderNumbers) : '';
         const handleEnter = (ev: React.MouseEvent) => {
           if (isJoint || !node.name) return;
           onHoverNode({ node, clientX: ev.clientX, clientY: ev.clientY });
@@ -157,7 +212,7 @@ const TreeGraphScene: React.FC<{
         return (
           <div
             key={node.key}
-            className={getTreeNodeClass(node, theme)}
+            className={`${getTreeNodeClass(node, theme)}${isFocused ? ' d4orig-focused-node' : ''}`}
             style={{ left: node.x, top: node.y }}
             onMouseEnter={handleEnter}
             onMouseMove={handleMove}
@@ -176,6 +231,8 @@ const TreeGraphScene: React.FC<{
                 </div>
               ) : null
             )}
+
+            {orderLabel && <div className="d4orig-order-badge">{orderLabel}</div>}
 
             {!isJoint && node.nodeStyle === 'root-v2' && node.name && (
               <div className="d4orig-root-label">{node.name}</div>
@@ -211,14 +268,22 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
   const kindMeta = useMemo(() => getKindMeta(lang), [lang]);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [allocatedOnly, setAllocatedOnly] = useState(defaultAllocatedOnly);
+  const [showLevelingPath, setShowLevelingPath] = useState(false);
+  const [focusedNodeKey, setFocusedNodeKey] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 0.45 });
+  const transformRef = useRef(transform);
+  transformRef.current = transform;
   const [dragging, setDragging] = useState(false);
-  const dragOriginRef = useRef({ mx: 0, my: 0, tx: 0, ty: 0 });
+  const draggingRef = useRef(false);
+  const dragOriginRef = useRef({ mx: 0, my: 0, tx: 0, ty: 0, moved: false });
   const [hovered, setHovered] = useState<HoveredTreeNode | null>(null);
   const [pinned, setPinned] = useState<HoveredTreeNode | null>(null);
 
   const theme: 'skill' | 'mercenary' | 'warplan' = graph.theme || 'skill';
+  const levelingEntries = graph.levelingPath || [];
+  const groupedLevelingSteps = useMemo(() => groupLevelingPath(levelingEntries), [levelingEntries]);
+  const hasLevelingPath = theme === 'skill' && groupedLevelingSteps.length > 0;
   const classBgUrl =
     theme === 'skill' && graph.classSlug && CLASS_BG_URLS[graph.classSlug]
       ? CLASS_BG_URLS[graph.classSlug]
@@ -230,7 +295,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
       const empty = { minX: 0, minY: 0, width: 600, height: 400 };
       return {
         scaledNodes: [] as ResolvedTreeGraphNode[],
-        scaledEdges: [] as { pathD: string; active: boolean }[],
+        scaledEdges: [] as { pathD: string; active: boolean; isSpine?: boolean }[],
         bounds: empty,
         allocatedBounds: empty,
         svgBounds: empty,
@@ -267,7 +332,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
     }
 
     const filteredNodes = allNodes.filter((n) => visibleKeys.has(n.key));
-    const filteredEdges: { pathD: string; active: boolean }[] = [];
+    const filteredEdges: { pathD: string; active: boolean; isSpine?: boolean }[] = [];
 
     for (const e of graph.edges) {
       if (!visibleKeys.has(e.from) || !visibleKeys.has(e.to)) continue;
@@ -281,7 +346,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
         }
       }
       d += ` L ${b.x} ${b.y}`;
-      filteredEdges.push({ pathD: d, active: e.active });
+      filteredEdges.push({ pathD: d, active: e.active, isSpine: e.isSpine });
     }
 
     const computeBox = (list: ResolvedTreeGraphNode[]) => {
@@ -400,48 +465,119 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
+    e.preventDefault();
+    draggingRef.current = true;
     setDragging(true);
+    setHovered(null);
     setPinned(null);
-    dragOriginRef.current = { mx: e.clientX, my: e.clientY, tx: transform.x, ty: transform.y };
+    dragOriginRef.current = {
+      mx: e.clientX,
+      my: e.clientY,
+      tx: transformRef.current.x,
+      ty: transformRef.current.y,
+      moved: false,
+    };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  // Track mouse pan on window so dragging NEVER breaks when the cursor leaves the non-fullscreen viewport
+  useEffect(() => {
     if (!dragging) return;
-    const dx = e.clientX - dragOriginRef.current.mx;
-    const dy = e.clientY - dragOriginRef.current.my;
-    setTransform((prev) => ({
-      ...prev,
-      x: dragOriginRef.current.tx + dx,
-      y: dragOriginRef.current.ty + dy,
-    }));
-  };
+    const onWinMouseMove = (e: MouseEvent) => {
+      if (!draggingRef.current) return;
+      const dx = e.clientX - dragOriginRef.current.mx;
+      const dy = e.clientY - dragOriginRef.current.my;
+      if (!dragOriginRef.current.moved && Math.hypot(dx, dy) > 4) {
+        dragOriginRef.current.moved = true;
+      }
+      setTransform((prev) => ({
+        ...prev,
+        x: dragOriginRef.current.tx + dx,
+        y: dragOriginRef.current.ty + dy,
+      }));
+    };
+    const onWinMouseUp = () => {
+      draggingRef.current = false;
+      setDragging(false);
+    };
+    window.addEventListener('mousemove', onWinMouseMove);
+    window.addEventListener('mouseup', onWinMouseUp);
+    window.addEventListener('blur', onWinMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', onWinMouseMove);
+      window.removeEventListener('mouseup', onWinMouseUp);
+      window.removeEventListener('blur', onWinMouseUp);
+    };
+  }, [dragging]);
 
-  const handleMouseUp = () => setDragging(false);
+  const handleSafeHover = useCallback((info: HoveredTreeNode | null) => {
+    if (draggingRef.current) return;
+    setHovered(info);
+  }, []);
+
+  const handleSafePin = useCallback((info: HoveredTreeNode) => {
+    if (dragOriginRef.current.moved) return;
+    setPinned(info);
+  }, []);
+
+  const focusNode = useCallback(
+    (nodeKey: string) => {
+      const target = scaledNodes.find((n) => n.key === nodeKey);
+      const el = containerRef.current;
+      if (!target || !el) return;
+      const rect = el.getBoundingClientRect();
+      const targetScale = Math.max(0.55, Math.min(1.05, transformRef.current.scale < 0.55 ? 0.68 : transformRef.current.scale));
+      setTransform({
+        scale: targetScale,
+        x: rect.width / 2 - target.x * targetScale,
+        y: rect.height / 2 - target.y * targetScale,
+      });
+      setFocusedNodeKey(nodeKey);
+    },
+    [scaledNodes]
+  );
 
   const pinchRef = useRef<{ dist: number; cx: number; cy: number; scale: number; tx: number; ty: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
       const t = e.touches[0];
+      draggingRef.current = true;
       setDragging(true);
-      dragOriginRef.current = { mx: t.clientX, my: t.clientY, tx: transform.x, ty: transform.y };
+      dragOriginRef.current = {
+        mx: t.clientX,
+        my: t.clientY,
+        tx: transformRef.current.x,
+        ty: transformRef.current.y,
+        moved: false,
+      };
       pinchRef.current = null;
     } else if (e.touches.length === 2) {
+      draggingRef.current = false;
       setDragging(false);
       const [t0, t1] = [e.touches[0], e.touches[1]];
       const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
       const rect = containerRef.current?.getBoundingClientRect();
       const cx = (t0.clientX + t1.clientX) / 2 - (rect?.left ?? 0);
       const cy = (t0.clientY + t1.clientY) / 2 - (rect?.top ?? 0);
-      pinchRef.current = { dist: Math.max(1, dist), cx, cy, scale: transform.scale, tx: transform.x, ty: transform.y };
+      pinchRef.current = {
+        dist: Math.max(1, dist),
+        cx,
+        cy,
+        scale: transformRef.current.scale,
+        tx: transformRef.current.x,
+        ty: transformRef.current.y,
+      };
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && dragging) {
+    if (e.touches.length === 1 && draggingRef.current) {
       const t = e.touches[0];
       const dx = t.clientX - dragOriginRef.current.mx;
       const dy = t.clientY - dragOriginRef.current.my;
+      if (!dragOriginRef.current.moved && Math.hypot(dx, dy) > 4) {
+        dragOriginRef.current.moved = true;
+      }
       setTransform((prev) => ({ ...prev, x: dragOriginRef.current.tx + dx, y: dragOriginRef.current.ty + dy }));
     } else if (e.touches.length === 2 && pinchRef.current) {
       const [t0, t1] = [e.touches[0], e.touches[1]];
@@ -458,6 +594,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
   };
 
   const handleTouchEnd = () => {
+    draggingRef.current = false;
     setDragging(false);
     pinchRef.current = null;
   };
@@ -522,6 +659,22 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
               ? tr(lang, 'Mostrando solo asignados', 'Showing allocated only')
               : tr(lang, 'Ver solo asignados', 'Allocated only')}
           </button>
+          {hasLevelingPath && (
+            <button
+              className={`step-pill leveling-path-toggle ${showLevelingPath ? 'active' : ''}`}
+              onClick={() => {
+                setShowLevelingPath((v) => {
+                  if (v) setFocusedNodeKey(null);
+                  return !v;
+                });
+              }}
+            >
+              <ListOrdered size={12} />{' '}
+              {showLevelingPath
+                ? tr(lang, 'Ocultar camino de leveo', 'Hide Leveling Path')
+                : tr(lang, 'Mostrar camino de leveo', 'Show Leveling Path')}
+            </button>
+          )}
           <button className="step-pill" onClick={() => (theme === 'skill' ? fitSkillTop() : fitBox(allocatedBounds))}>
             {theme === 'skill'
               ? tr(lang, 'Ajustar al ancho (arriba)', 'Fit width (top)')
@@ -580,9 +733,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
         className={`interactive-canvas-viewport d4orig-tree-viewport ${theme === 'skill' ? 'skill-canvas' : 'gothic-canvas'} ${dragging ? 'dragging' : ''}`}
         style={isFullscreen ? { touchAction: 'none' } : { height, touchAction: 'none' }}
         onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+        onDragStart={(e) => e.preventDefault()}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -599,8 +750,10 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
             theme={theme}
             classBgUrl={classBgUrl}
             svgBounds={svgBounds}
-            onHoverNode={setHovered}
-            onPinNode={setPinned}
+            showOrderBadges={showLevelingPath}
+            focusedNodeKey={focusedNodeKey}
+            onHoverNode={handleSafeHover}
+            onPinNode={handleSafePin}
           />
         </div>
 
@@ -613,6 +766,40 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
           {isFullscreen ? tr(lang, ' · Pulsa Esc para salir', ' · Press Esc to exit') : ''}
         </div>
       </div>
+
+      {hasLevelingPath && showLevelingPath && (
+        <div className="leveling-path-panel">
+          <div className="leveling-path-header">
+            <span className="leveling-path-title">
+              <ListOrdered size={13} />{' '}
+              {tr(lang, 'Camino de leveo', 'Leveling Path')} ({levelingEntries.length}{' '}
+              {tr(lang, 'puntos', 'points')})
+            </span>
+            <span className="leveling-path-hint">
+              {tr(lang, 'Pulsa cualquier paso para centrarlo en el árbol', 'Tap any step to focus it on the tree')}
+            </span>
+          </div>
+          <div className="leveling-path-strip">
+            {groupedLevelingSteps.map((st) => (
+              <button
+                key={st.key}
+                type="button"
+                className={`leveling-path-chip kind-${st.kind} ${focusedNodeKey === st.nodeKey ? 'active' : ''}`}
+                onClick={() => focusNode(st.nodeKey)}
+                title={`${st.levelRange} · ${st.name}`}
+              >
+                <span className="lp-level-tag">{st.levelRange}</span>
+                {st.iconUrl && <img src={st.iconUrl} alt={st.name} className="lp-icon" loading="lazy" />}
+                <span className="lp-name">{st.name}</span>
+                <span className="lp-rank">
+                  {st.startRank === st.endRank ? `${st.endRank}` : `${st.startRank}→${st.endRank}`}
+                  {st.maxRanks ? `/${st.maxRanks}` : ''}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 
