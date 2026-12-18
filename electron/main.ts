@@ -621,6 +621,8 @@ if (process.platform === 'win32') {
   app.setAppUserModelId('com.snolls.sanctuarycodex');
 }
 
+let isInstallingUpdate = false;
+
 app.whenReady().then(() => {
   configureSessionSecurity();
 
@@ -636,6 +638,7 @@ app.whenReady().then(() => {
     () => mainWindow,
     cache,
     () => {
+      isInstallingUpdate = true;
       saveWindowState(mainWindow, true);
       globalShortcut.unregisterAll();
       if (hotkeyWatcher) hotkeyWatcher.stop();
@@ -646,7 +649,7 @@ app.whenReady().then(() => {
       }
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.removeAllListeners('close');
-        mainWindow.destroy();
+        mainWindow.hide();
       }
     }
   );
@@ -684,6 +687,7 @@ app.on('before-quit', () => {
 });
 
 app.on('window-all-closed', () => {
+  if (isInstallingUpdate) return;
   if (process.platform !== 'darwin') {
     app.quit();
   }

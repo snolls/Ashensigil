@@ -289,17 +289,16 @@ export class AppUpdaterManager {
 
   quitAndInstall(): void {
     if (app.isPackaged && this.state.status === 'downloaded') {
-      // Release all child PowerShell processes, shortcuts, and windows cleanly BEFORE launching NSIS
+      // Release all child PowerShell processes and hide window BEFORE launching NSIS,
+      // without triggering window-all-closed -> app.quit() (which would strip --force-run!)
       try {
         this.onBeforeQuitInstall?.();
       } catch {
         // Ignore cleanup errors
       }
       // isSilent = true -> applies update silently in-place without re-running the NSIS wizard
-      // isForceRunAfter = true -> automatically relaunches Sanctuary Codex right after patching
-      setImmediate(() => {
-        autoUpdater.quitAndInstall(true, true);
-      });
+      // isForceRunAfter = true -> passes --force-run so NSIS automatically relaunches Sanctuary Codex
+      autoUpdater.quitAndInstall(true, true);
     }
   }
 }

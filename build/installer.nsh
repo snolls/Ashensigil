@@ -98,6 +98,12 @@
   !macroend
 
   !macro customInstall
+    # On silent auto-updates, always relaunch directly via the installed .exe path so
+    # --force-run works even if the user disabled or moved the Start Menu shortcut.
+    ${If} ${Silent}
+      StrCpy $launchLink "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    ${EndIf}
+
     # Only manage shortcut creation/removal on interactive fresh installs;
     # NEVER delete or recreate shortcuts on auto-updates so the user's desktop icon position is preserved!
     ${IfNot} ${Silent}
