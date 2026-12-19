@@ -24,6 +24,9 @@ import {
   ClipboardList,
   Plus,
   Camera,
+  Filter,
+  Copy,
+  X,
 } from 'lucide-react';
 import {
   BuildDetailData,
@@ -48,6 +51,12 @@ import {
   makeGearKey,
 } from '../utils/farmingTracker';
 import { getClassLabel, tr } from '../i18n/ui';
+import {
+  COLOR_3_STATS,
+  COLOR_4_STATS,
+  generateBuildLootFilter,
+  GeneratedLootFilterResult,
+} from '../utils/d4LootFilter';
 
 interface BuildDetailViewProps {
   buildNameFallback: string;
@@ -619,6 +628,8 @@ export const BuildDetailView: React.FC<BuildDetailViewProps> = ({
 
   const [gearView, setGearView] = useState<'cards' | 'priority'>('cards');
   const [gearStatusFilter, setGearStatusFilter] = useState<'all' | FarmItemStatus>('all');
+  const [lootFilterPreview, setLootFilterPreview] = useState<GeneratedLootFilterResult | null>(null);
+  const [lootFilterCopied, setLootFilterCopied] = useState(false);
   const [paragonView, setParagonView] = useState<'interactive' | 'cards'>('interactive');
   const [skillView, setSkillView] = useState<'interactive' | 'list'>('interactive');
   const [mercView, setMercView] = useState<'interactive' | 'list'>('interactive');
@@ -809,6 +820,47 @@ export const BuildDetailView: React.FC<BuildDetailViewProps> = ({
   const warPlans = activeVariant?.warPlans || [];
   const activeWarPlan = warPlans[warPlanIdx] || warPlans[0] || null;
   const anyVariantHasParagon = data.variants.some((v) => (v.paragonSteps?.length || 0) > 0);
+
+  // Clear loot filter preview when switching build or variant
+  useEffect(() => {
+    setLootFilterPreview(null);
+    setLootFilterCopied(false);
+  }, [data?.slug, variantIdx]);
+
+  const copyTextToClipboard = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleGenerateLootFilter = async () => {
+    if (!data || !activeVariant) return;
+    const res = generateBuildLootFilter(data.title, activeVariant, lang);
+    setLootFilterPreview(res);
+    const ok = await copyTextToClipboard(res.code);
+    setLootFilterCopied(ok);
+    if (ok) {
+      setTimeout(() => setLootFilterCopied(false), 3500);
+    }
+  };
 
   const renderBoardSelectors = (extraGroup?: React.ReactNode) => {
     const showProgression = data.variants.length > 1;
@@ -1288,8 +1340,102 @@ export const BuildDetailView: React.FC<BuildDetailViewProps> = ({
                     >
                       <BarChart3 size={12} /> {tr(lang, 'Prioridad por Ranura', 'Stat Priority')}
                     </button>
+                    <button
+                      className={`step-pill loot-filter-btn ${lootFilterPreview ? 'active' : ''}`}
+                      onClick={() => void handleGenerateLootFilter()}
+                      title={tr(
+                        lang,
+                        'Genera y copia el código de Filtro de Botín para Diablo IV usando solo las estadísticas base por ranura',
+                        'Generate and copy a Diablo IV Loot Filter code using only per-slot base stats'
+                      )}
+                    >
+                      <Filter size={12} />{' '}
+                      {lootFilterCopied
+                        ? tr(lang, '✓ Filtro copiado', '✓ Filter copied')
+                        : tr(lang, 'Filtro de Botín D4', 'D4 Loot Filter')}
+                    </button>
                   </div>
                 </div>
+
+                {lootFilterPreview && (
+                  <div className="loot-filter-panel">
+                    <div className="loot-filter-header">
+                      <div className="loot-filter-title-row">
+                        <Filter size={14} color="#e0a94c" />
+                        <strong>{lootFilterPreview.filterName}</strong>
+                        <span className="loot-filter-count">
+                          {lootFilterPreview.rulesCount}/{lootFilterPreview.maxRules}{' '}
+                          {tr(lang, 'reglas', 'rules')}
+                        </span>
+                        <span className="loot-filter-legend">
+                          <i className="lf-dot" style={{ background: COLOR_4_STATS }} /> 4/4 stats
+                        </span>
+                        <span className="loot-filter-legend">
+                          <i className="lf-dot" style={{ background: COLOR_3_STATS }} /> 3+ stats
+                        </span>
+                      </div>
+                      <div className="loot-filter-actions">
+                        <button
+                          type="button"
+                          className="step-pill active"
+                          onClick={async () => {
+                            const ok = await copyTextToClipboard(lootFilterPreview.code);
+                            setLootFilterCopied(ok);
+                            if (ok) setTimeout(() => setLootFilterCopied(false), 3000);
+                          }}
+                        >
+                          {lootFilterCopied ? <Check size={12} /> : <Copy size={12} />}{' '}
+                          {lootFilterCopied
+                            ? tr(lang, 'Copiado al portapapeles', 'Copied to clipboard')
+                            : tr(lang, 'Copiar código', 'Copy code')}
+                        </button>
+                        <button
+                          type="button"
+                          className="step-pill"
+                          onClick={() => setLootFilterPreview(null)}
+                          aria-label={tr(lang, 'Cerrar', 'Close')}
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="loot-filter-sub">
+                      {tr(
+                        lang,
+                        'Solo estadísticas base por ranura (sin aspectos, sin templados ni afijos horádricos). Incluye 2 reglas opcionales desmarcadas al final (ocultar basura y solo ancestrales).',
+                        'Base stats per slot only (no aspects, no tempers, no horadric affixes). Includes 2 disabled optional hide rules at the bottom (hide trash & ancestrals only).'
+                      )}
+                    </div>
+
+                    <div className="loot-filter-rules-chips">
+                      {lootFilterPreview.rules.map((r, idx) => (
+                        <span
+                          key={`${r.name}-${idx}`}
+                          className={`lf-rule-chip ${r.enabled ? '' : 'is-off'}`}
+                        >
+                          {r.visibility === 'recolor' ? (
+                            <i className="lf-dot" style={{ background: r.colorHex }} />
+                          ) : (
+                            <span className="lf-off-tag">OFF</span>
+                          )}
+                          <span>{r.name}</span>
+                          {r.affixCount ? (
+                            <span className="lf-aff-meta">({r.affixCount})</span>
+                          ) : null}
+                        </span>
+                      ))}
+                    </div>
+
+                    <textarea
+                      className="loot-filter-code"
+                      readOnly
+                      rows={2}
+                      value={lootFilterPreview.code}
+                      onFocus={(e) => e.currentTarget.select()}
+                    />
+                  </div>
+                )}
 
                 {renderBoardSelectors()}
 

@@ -1,7 +1,5 @@
-## 📱 Novedades de Sanctuary Codex Android v1.0.48
+## 📱 Novedades de Sanctuary Codex Android v1.0.49
 
-### 🧭 Camino de leveo (Mostrar / Ocultar) en el Árbol de Habilidades
-- **Nuevo botón `Mostrar / Ocultar camino de leveo`**: muestra las insignias de orden (`#1`, `#2-3`, ...) sobre los nodos del árbol y despliega una tira táctil paso a paso (`Nv. 2` → `Nv. 60` + `Renombre`). Pulsa cualquier paso para centrar y resaltar el nodo en el árbol.
-
-### 🌳 Recorrido completo en el grafo de habilidades
-- **Camino completo iluminado**: corregidas las conexiones entre nodos intermedios y añadida la columna vertebral central entre núcleos (*Básica → Principal → ... → Definitiva*) igual que en el árbol original.
+### 🎯 Generador de Filtro de Botín de Diablo IV en 1 clic
+- **Nuevo botón `Filtro de Botín D4`** en **Equipo / Prioridad por Ranura**: genera y copia al portapapeles el código oficial de filtro de botín de Diablo IV usando solo las estadísticas base por ranura (sin aspectos, sin templados ni afijos horádricos).
+- **Colores diferenciados y reglas opcionales**: `4/4 stats` (`#FF0000`) y `3+ stats` (`#FF00CA`) por ranura sin restricción de rareza, más 2 reglas de ocultado opcionales desmarcadas por defecto (ocultar basura y solo ancestrales).
