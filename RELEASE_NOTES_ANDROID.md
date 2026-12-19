@@ -1,8 +1,7 @@
-## 📱 Novedades de Sanctuary Codex Android v1.0.50
+## 📱 Novedades de Sanctuary Codex Android v1.0.51
 
-### 🩹 Corrección urgente de pantalla en negro
-- **Solucionado el fallo al abrir builds tras `v1.0.49`**: corregido el orden de hooks en la vista de build que provocaba pantalla en negro al cargar.
+### 🎯 Filtro de Botín D4: soporte completo de armas y offhands
+- **Todas las armas y offhands incluidas**: corregida la detección del tipo de objeto base (`Maza`, `Foco`, `Escudo`, `Bastón`, `Espada de dos manos`, etc.) al generar filtros de botín en variantes con armas/offhands Únicos o Míticos.
 
-### 🎯 Generador de Filtro de Botín de Diablo IV en 1 clic
-- **Nuevo botón `Filtro de Botín D4`** en **Equipo / Prioridad por Ranura**: genera y copia al portapapeles el código oficial de filtro de botín de Diablo IV usando solo las estadísticas base por ranura (sin aspectos, sin templados ni afijos horádricos).
-- **Colores diferenciados y reglas opcionales**: `4/4 stats` (`#FF0000`) y `3+ stats` (`#FF00CA`) por ranura sin restricción de rareza, más 2 reglas de ocultado opcionales desmarcadas por defecto (ocultar basura y solo ancestrales).
+### 🐛 Botón "Reportar bug" integrado
+- **Reporte directo en GitHub Issues**: nuevo botón **Reportar bug** en la cabecera que abre el formulario pre-rellenando plataforma (`Android APK`) y versión exacta.

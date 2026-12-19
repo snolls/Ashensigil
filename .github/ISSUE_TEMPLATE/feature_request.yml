@@ -1,0 +1,24 @@
+name: "💡 Sugerir mejora / Feature request"
+description: "Propón una nueva función o mejora para Sanctuary Codex"
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "Plataforma / Platform"
+      options:
+        - "Ambas (Windows + Android)"
+        - "Windows Desktop"
+        - "Android APK"
+        - "Web"
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Describe tu idea / Describe your idea"
+      placeholder: "¿Qué función te gustaría añadir y cómo te ayudaría mientras juegas a Diablo IV?"
+    validations:
+      required: true

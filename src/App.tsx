@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw, X, Radio, Trash2, Skull, Newspaper, Download, ClipboardList, Camera, Keyboard, Sparkles, AlertTriangle, HelpCircle } from 'lucide-react';
+import { RefreshCw, X, Radio, Trash2, Skull, Newspaper, Download, ClipboardList, Camera, Keyboard, Sparkles, AlertTriangle, HelpCircle, Bug } from 'lucide-react';
 import appLogo from './assets/logo.png';
 import {
   AppPreferences,
@@ -1062,6 +1062,32 @@ export const App: React.FC = () => {
           >
             <HelpCircle size={13} color="#f5c76b" />
             <span>{tr(lang, 'Guía', 'Guide')}</span>
+          </button>
+
+          <button
+            className="toggle-chip"
+            onClick={() => {
+              const plat = scannerStatus?.cameraMode
+                ? 'Android APK (Móvil / Tablet)'
+                : 'Windows Desktop (.exe)';
+              const ver = updateState.currentVersion ? `v${updateState.currentVersion}` : '';
+              const params = new URLSearchParams({
+                template: 'bug_report.yml',
+                platform: plat,
+                app_version: ver,
+              });
+              void window.d4Api.openExternal(
+                `https://github.com/snolls/Sanctuary-Codex/issues/new?${params.toString()}`
+              );
+            }}
+            title={tr(
+              lang,
+              'Reportar un error o sugerencia en GitHub Issues',
+              'Report a bug or suggestion on GitHub Issues'
+            )}
+          >
+            <Bug size={13} color="#f87171" />
+            <span>{tr(lang, 'Reportar bug', 'Report bug')}</span>
           </button>
 
           {!scannerStatus?.cameraMode && (

@@ -1,0 +1,63 @@
+name: "🐛 Reportar un bug / Report a bug"
+description: "Informa de un fallo en Sanctuary Codex (Windows o Android)"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar a mejorar **Sanctuary Codex**. Rellena los campos de abajo (puedes pegar capturas de pantalla directamente en la descripción).
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "Plataforma / Platform"
+      options:
+        - "Windows Desktop (.exe)"
+        - "Android APK (Móvil / Tablet)"
+        - "Web (GitHub Pages)"
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: "Versión de la app / App version"
+      placeholder: "Ej: v1.0.56 (PC) o v1.0.51 (Android)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: "Sección afectada / Affected area"
+      options:
+        - "Tier Lists"
+        - "Árbol de Habilidades / Camino de Leveo"
+        - "Equipo / Prioridad por Ranura / Filtro de Botín D4"
+        - "Escáner y Comparador OCR"
+        - "Tableros de Paragón"
+        - "Planes de Guerra / Mercenarios"
+        - "Jefes / Lista de Farmeo"
+        - "Instalación / Actualización automática"
+        - "Otro"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "¿Qué ha ocurrido? / What happened?"
+      description: "Describe el problema con claridad. Si tienes capturas de pantalla, arrástralas aquí."
+      placeholder: "Explica qué esperabas ver y qué ocurrió en su lugar..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Pasos para reproducirlo (opcional) / Steps to reproduce"
+      placeholder: |
+        1. Abrir build ...
+        2. Pulsar en ...
+        3. Aparece el error ...

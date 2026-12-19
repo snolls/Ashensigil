@@ -79,6 +79,7 @@
       'cta.title': 'Forja tu temporada sin distracciones',
       'cta.desc': 'Descarga directamente desde GitHub Releases la última versión compilada para tu plataforma. Sin cuentas, sin anuncios y sin costes ocultos.',
       'cta.repo': 'Repositorio GitHub',
+      'cta.bugs': 'Reportar bug / Incidencias',
       'cta.releases': 'Historial de versiones',
       'cta.privacy': 'Política de Privacidad',
       'cta.license': 'Licencia MIT',
@@ -157,6 +158,7 @@
       'cta.title': 'Forge your season without distractions',
       'cta.desc': 'Download the latest compiled build directly from GitHub Releases. No accounts, no ads, no hidden fees.',
       'cta.repo': 'GitHub Repository',
+      'cta.bugs': 'Report a Bug / Issues',
       'cta.releases': 'Release History',
       'cta.privacy': 'Privacy Policy',
       'cta.license': 'MIT License',
@@ -292,10 +294,10 @@
   let currentLang = localStorage.getItem('sc_site_lang') === 'en' ? 'en' : 'es';
   let currentTab = 'tierlist';
   let releaseInfo = {
-    winVer: 'v1.0.55',
+    winVer: 'v1.0.56',
     winSize: '',
     winUrl: FALLBACK_URL,
-    apkVer: 'v1.0.50',
+    apkVer: 'v1.0.51',
     apkSize: '',
     apkUrl: FALLBACK_URL,
   };

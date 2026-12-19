@@ -52,24 +52,24 @@ const SLOT_DEFAULT_ITEM_TYPE: Record<string, number> = {
 };
 
 const WEAPON_NAME_TO_ITEM_TYPE: [RegExp, number][] = [
-  [/daga|dagger/i, 446809],
-  [/foco|focus/i, 446826],
-  [/vara|wand/i, 446819],
-  [/bast[oó]n recortado|quarterstaff/i, 1495597],
-  [/bast[oó]n|staff/i, 446803],
   [/espada de dos manos|2h[\s-]*sword|two-handed sword/i, 446799],
+  [/maza de dos manos|2h[\s-]*mace|two-handed mace/i, 446788],
+  [/hacha de dos manos|2h[\s-]*axe|two-handed axe/i, 446802],
+  [/guada[nñ]a de dos manos|2h[\s-]*scythe|two-handed scythe/i, 446805],
+  [/bast[oó]n recortado|quarterstaff/i, 1495597],
+  [/arma de asta|polearm/i, 446813],
+  [/ballesta|crossbow/i, 446825],
+  [/arco|bow/i, 446823],
+  [/bast[oó]n|staff/i, 446803],
+  [/daga|dagger/i, 446809],
+  [/foco|focus|grimoire|grimorio|book|libro/i, 446826],
+  [/vara|wand/i, 446819],
   [/espada|sword/i, 446796],
   [/escudo|shield/i, 446834],
-  [/maza de dos manos|2h[\s-]*mace|two-handed mace/i, 446788],
   [/maza|mace/i, 446778],
-  [/hacha de dos manos|2h[\s-]*axe|two-handed axe/i, 446802],
   [/hacha|axe/i, 446801],
-  [/arco|bow/i, 446823],
-  [/ballesta|crossbow/i, 446825],
-  [/guada[nñ]a de dos manos|2h[\s-]*scythe|two-handed scythe/i, 446805],
   [/guada[nñ]a|scythe/i, 446804],
   [/t[oó]tem|totem/i, 446827],
-  [/arma de asta|polearm/i, 446813],
   [/guja|glaive/i, 1462897],
   [/mangual|flail/i, 2312856],
 ];
@@ -208,7 +208,7 @@ function resolveItemTypeId(item: ResolvedGearItem): number | null {
   if (SLOT_DEFAULT_ITEM_TYPE[item.slotId]) {
     return SLOT_DEFAULT_ITEM_TYPE[item.slotId];
   }
-  const probe = `${item.name || ''} ${item.slotName || ''}`;
+  const probe = `${item.baseType || ''} ${item.name || ''} ${item.slotName || ''}`;
   for (const [re, id] of WEAPON_NAME_TO_ITEM_TYPE) {
     if (re.test(probe)) return id;
   }
