@@ -292,10 +292,10 @@
   let currentLang = localStorage.getItem('sc_site_lang') === 'en' ? 'en' : 'es';
   let currentTab = 'tierlist';
   let releaseInfo = {
-    winVer: 'v1.0.54',
+    winVer: 'v1.0.55',
     winSize: '',
     winUrl: FALLBACK_URL,
-    apkVer: 'v1.0.49',
+    apkVer: 'v1.0.50',
     apkSize: '',
     apkUrl: FALLBACK_URL,
   };

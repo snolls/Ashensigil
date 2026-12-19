@@ -1,4 +1,7 @@
-## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.54
+## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.55
+
+### 🩹 Corrección urgente de pantalla en negro
+- **Solucionado el fallo al abrir builds tras `v1.0.54`**: corregido el orden de hooks en la vista de build que provocaba pantalla en negro al cargar.
 
 ### 🎯 Generador de Filtro de Botín de Diablo IV en 1 clic
 - **Nuevo botón `Filtro de Botín D4`** en la vista de **Equipo / Prioridad por Ranura**: genera al instante el código oficial de importación para Diablo IV basado únicamente en las **estadísticas base por ranura** de tu build activa (sin aspectos, sin templados/forjados y sin afijos horádricos).

@@ -777,6 +777,12 @@ export const BuildDetailView: React.FC<BuildDetailViewProps> = ({
     warPlanView,
   ]);
 
+  // Clear loot filter preview when switching build or variant (must run before early returns!)
+  useEffect(() => {
+    setLootFilterPreview(null);
+    setLootFilterCopied(false);
+  }, [data?.slug, variantIdx]);
+
   if (!data && loading) {
     return (
       <div className="center-state">
@@ -820,12 +826,6 @@ export const BuildDetailView: React.FC<BuildDetailViewProps> = ({
   const warPlans = activeVariant?.warPlans || [];
   const activeWarPlan = warPlans[warPlanIdx] || warPlans[0] || null;
   const anyVariantHasParagon = data.variants.some((v) => (v.paragonSteps?.length || 0) > 0);
-
-  // Clear loot filter preview when switching build or variant
-  useEffect(() => {
-    setLootFilterPreview(null);
-    setLootFilterCopied(false);
-  }, [data?.slug, variantIdx]);
 
   const copyTextToClipboard = async (text: string): Promise<boolean> => {
     try {
