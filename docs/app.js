@@ -12,9 +12,17 @@
       'nav.home': 'Inicio',
       'nav.grimoire': 'Grimorio',
       'nav.scanner': 'Escáner OCR',
+      'nav.gallery': 'Galería',
       'nav.platforms': 'PC & Android',
       'nav.trust': 'Seguridad',
       'nav.download': 'Descargar',
+      'metric.ocr': 'Velocidad OCR offline',
+      'metric.vt': 'Detecciones VirusTotal',
+      'metric.wp': 'Árboles Planes de Guerra',
+      'metric.safe': 'Libre de lectura de memoria',
+      'gallery.title': 'Cada detalle de tu build, sin abrir el navegador',
+      'gallery.desc': 'Desplázate para recorrer las pantallas reales de Sanctuary Codex. Pulsa cualquier captura para inspeccionarla a resolución completa.',
+      'gallery.prio': 'Aspectos & Stats',
       'hero.kicker': 'DIABLO IV · TEMPORADA ACTUAL · GRATUITO Y OPEN SOURCE',
       'hero.lead': 'El grimorio nativo que sustituye tus diez pestañas del navegador. Builds interactivas con árboles originales, tableros de Paragón, Planes de Guerra, Target Farming y escáner OCR en vivo para Windows, PS5 y Xbox.',
       'dl.winBtn': 'Descargar para Windows',
@@ -81,9 +89,17 @@
       'nav.home': 'Home',
       'nav.grimoire': 'Grimoire',
       'nav.scanner': 'OCR Scanner',
+      'nav.gallery': 'Gallery',
       'nav.platforms': 'PC & Android',
       'nav.trust': 'Security',
       'nav.download': 'Download',
+      'metric.ocr': 'Offline OCR speed',
+      'metric.vt': 'VirusTotal detections',
+      'metric.wp': 'War Plan skill trees',
+      'metric.safe': 'Zero memory reading',
+      'gallery.title': 'Every detail of your build, without a browser',
+      'gallery.desc': 'Scroll to glide through real Sanctuary Codex screens. Click any capture to inspect it at full resolution.',
+      'gallery.prio': 'Aspects & Stats',
       'hero.kicker': 'DIABLO IV · CURRENT SEASON · FREE & OPEN SOURCE',
       'hero.lead': 'The native dark-fantasy companion that replaces ten browser tabs. Interactive builds with original skill trees, Paragon boards, War Plans, Boss Target Farming, and live offline OCR item scanning for Windows, PS5 & Xbox.',
       'dl.winBtn': 'Download for Windows',
@@ -417,14 +433,23 @@
   const progressBar = document.getElementById('emberProgress');
   const parallaxBgNodes = [...document.querySelectorAll('[data-parallax-speed]')];
   const parallaxOffsetNodes = [...document.querySelectorAll('[data-parallax-offset]')];
+  const scrollXNodes = [...document.querySelectorAll('[data-scroll-x]')];
+  const scroll3dNodes = [...document.querySelectorAll('[data-scroll-3d]')];
+  const scrollRotateNodes = [...document.querySelectorAll('[data-scroll-rotate]')];
   const sections = [...document.querySelectorAll('main > section[id]')];
   const navLinks = [...document.querySelectorAll('.nav-link[data-section], .rail-dot[data-section]')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hoveredCards = new WeakSet();
+
+  let lastScrollY = window.scrollY || 0;
+  let scrollVelocity = 0;
 
   let ticking = false;
   function onScrollFrame() {
     ticking = false;
     const scrollY = window.scrollY || window.pageYOffset;
+    scrollVelocity = Math.min(28, Math.abs(scrollY - lastScrollY));
+    lastScrollY = scrollY;
     const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
     if (progressBar) {
@@ -442,8 +467,8 @@
         if (!parent) continue;
         const rect = parent.getBoundingClientRect();
         if (rect.bottom < -120 || rect.top > vh + 120) continue;
-        const offset = (rect.top / vh) * -140 * speed;
-        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.06)`;
+        const offset = (rect.top / vh) * -150 * speed;
+        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.07)`;
       }
       for (const el of parallaxOffsetNodes) {
         const amp = parseFloat(el.dataset.parallaxOffset || '30');
@@ -451,6 +476,27 @@
         if (rect.bottom < -120 || rect.top > vh + 120) continue;
         const centerNorm = (rect.top + rect.height / 2 - vh / 2) / vh;
         el.style.transform = `translate3d(0, ${(centerNorm * amp).toFixed(1)}px, 0)`;
+      }
+      for (const el of scrollXNodes) {
+        const travel = parseFloat(el.dataset.scrollX || '140');
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -150 || rect.top > vh + 150) continue;
+        const progress = Math.max(-0.5, Math.min(1.5, (vh - rect.top) / (vh + rect.height)));
+        const shift = (progress - 0.5) * travel;
+        el.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+      }
+      for (const el of scroll3dNodes) {
+        if (hoveredCards.has(el)) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) continue;
+        const distFromCenter = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - vh / 2) / (vh * 0.65)));
+        const tiltX = distFromCenter * 8.5;
+        const sc = 1 - Math.abs(distFromCenter) * 0.045;
+        el.style.transform = `perspective(1200px) rotateX(${tiltX.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      }
+      for (const el of scrollRotateNodes) {
+        const factor = parseFloat(el.dataset.scrollRotate || '0.05');
+        el.style.transform = `rotate(${(scrollY * factor).toFixed(1)}deg)`;
       }
     }
 
@@ -476,7 +522,7 @@
     { passive: true }
   );
 
-  // ==================== INTERSECTION REVEAL ====================
+  // ==================== INTERSECTION REVEAL & STAT COUNT-UP ====================
   const revealObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -486,20 +532,58 @@
         }
       }
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
   );
-  document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+  document.querySelectorAll('.reveal-up, .reveal-curtain').forEach((el) => revealObserver.observe(el));
 
-  // ==================== SUBTLE 3D PERSPECTIVE TILT ====================
+  const countObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        countObserver.unobserve(el);
+        const target = parseInt(el.dataset.countTo || '0', 10);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        if (reducedMotion || target === 0) {
+          el.textContent = `${prefix}${target}${suffix}`;
+          continue;
+        }
+        const dur = 1100;
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    },
+    { threshold: 0.4 }
+  );
+  document.querySelectorAll('.metric-num[data-count-to]').forEach((el) => countObserver.observe(el));
+
+  // ==================== 3D PERSPECTIVE TILT & MOLTEN SPOTLIGHT ====================
   if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.spotlight-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+      });
+    });
+
     document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mouseenter', () => hoveredCards.add(card));
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(1100px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.2).toFixed(2)}deg) translateY(-2px)`;
+        card.style.transform = `perspective(1100px) rotateX(${(-ny * 5.2).toFixed(2)}deg) rotateY(${(nx * 5.8).toFixed(2)}deg) translateY(-3px)`;
       });
       card.addEventListener('mouseleave', () => {
+        hoveredCards.delete(card);
         card.style.transform = '';
       });
     });
@@ -560,7 +644,7 @@
     const ctx = canvas.getContext('2d');
     let w = 0;
     let h = 0;
-    const count = window.innerWidth < 768 ? 28 : 56;
+    const count = window.innerWidth < 768 ? 34 : 74;
     const embers = [];
 
     const resize = () => {
@@ -591,10 +675,12 @@
         return;
       }
       ctx.clearRect(0, 0, w, h);
+      scrollVelocity *= 0.9;
+      const boost = 1 + scrollVelocity * 0.14;
       for (const e of embers) {
         e.sway += e.swaySpeed;
-        e.x += e.vx + Math.sin(e.sway) * 0.35;
-        e.y -= e.vy;
+        e.x += e.vx + Math.sin(e.sway) * 0.4;
+        e.y -= e.vy * boost;
         const lifeFade = Math.min(1, e.y / (h * 0.28));
         const a = e.alpha * lifeFade;
         if (e.y < -20 || e.x < -30 || e.x > w + 30) {

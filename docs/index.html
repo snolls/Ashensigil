@@ -42,6 +42,7 @@
       <nav class="main-nav" aria-label="Navegación principal">
         <a href="#grimorio" class="nav-link" data-section="grimorio" data-i18n="nav.grimoire">Grimorio</a>
         <a href="#escaner" class="nav-link" data-section="escaner" data-i18n="nav.scanner">Escáner OCR</a>
+        <a href="#galeria" class="nav-link" data-section="galeria" data-i18n="nav.gallery">Galería</a>
         <a href="#plataformas" class="nav-link" data-section="plataformas" data-i18n="nav.platforms">PC &amp; Android</a>
         <a href="#confianza" class="nav-link" data-section="confianza" data-i18n="nav.trust">Seguridad</a>
         <a href="#descarga" class="nav-link nav-cta" data-section="descarga" data-i18n="nav.download">Descargar</a>
@@ -79,6 +80,7 @@
     <a href="#inicio" class="rail-dot active" data-section="inicio"><span data-i18n="nav.home">Inicio</span></a>
     <a href="#grimorio" class="rail-dot" data-section="grimorio"><span data-i18n="nav.grimoire">Grimorio</span></a>
     <a href="#escaner" class="rail-dot" data-section="escaner"><span data-i18n="nav.scanner">Escáner OCR</span></a>
+    <a href="#galeria" class="rail-dot" data-section="galeria"><span data-i18n="nav.gallery">Galería</span></a>
     <a href="#plataformas" class="rail-dot" data-section="plataformas"><span data-i18n="nav.platforms">PC &amp; Android</span></a>
     <a href="#confianza" class="rail-dot" data-section="confianza"><span data-i18n="nav.trust">Seguridad</span></a>
     <a href="#descarga" class="rail-dot" data-section="descarga"><span data-i18n="nav.download">Descargar</span></a>
@@ -143,8 +145,33 @@
 
     <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
 
+    <!-- ==================== FORGED METRICS RIBBON ==================== -->
+    <section class="metrics-band" aria-label="Cifras clave">
+      <div class="section-wrap metrics-grid">
+        <div class="metric-cell reveal-up">
+          <strong class="metric-num" data-count-to="400" data-prefix="~" data-suffix=" ms">~400 ms</strong>
+          <span data-i18n="metric.ocr">Velocidad OCR offline</span>
+        </div>
+        <div class="metric-cell reveal-up">
+          <strong class="metric-num" data-count-to="0" data-suffix=" / 63">0 / 63</strong>
+          <span data-i18n="metric.vt">Detecciones VirusTotal</span>
+        </div>
+        <div class="metric-cell reveal-up">
+          <strong class="metric-num" data-count-to="9" data-suffix="">9</strong>
+          <span data-i18n="metric.wp">Árboles Planes de Guerra</span>
+        </div>
+        <div class="metric-cell reveal-up">
+          <strong class="metric-num" data-count-to="100" data-suffix="%">100%</strong>
+          <span data-i18n="metric.safe">Libre de lectura de memoria</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
     <!-- ==================== CHAPTER II: INTERACTIVE GRIMOIRE SHOWCASE ==================== -->
     <section class="chapter-section" id="grimorio">
+      <div class="rune-sigil sigil-right" data-scroll-rotate="0.06" aria-hidden="true"></div>
       <div class="section-wrap">
         <header class="chapter-head reveal-up">
           <span class="chapter-numeral">I · ARSENAL DE SANTUARIO</span>
@@ -166,7 +193,7 @@
         </div>
 
         <div class="grimoire-stage reveal-up">
-          <div class="grimoire-frame tilt-card" id="grimoireFrame" data-lightbox-src="images/screenshot-tierlist.png" data-lightbox-caption="Tier Lists en vivo (S+, S, A, B, C, D)">
+          <div class="grimoire-frame tilt-card spotlight-card reveal-curtain" data-scroll-3d id="grimoireFrame" data-lightbox-src="images/screenshot-tierlist.png" data-lightbox-caption="Tier Lists en vivo (S+, S, A, B, C, D)">
             <div class="frame-corners" aria-hidden="true"></div>
             <img id="grimoireImg" src="images/screenshot-tierlist.png" alt="Sanctuary Codex — Tier Lists en vivo" loading="eager" />
             <div class="frame-zoom-badge" data-i18n="ui.zoom">Ampliar captura</div>
@@ -218,20 +245,76 @@
             </div>
           </div>
 
-          <div class="split-visual reveal-up" data-parallax-offset="36">
+          <div class="split-visual reveal-up" data-parallax-offset="48">
             <div class="forged-gallery-stack">
-              <figure class="forged-shot shot-primary tilt-card" data-lightbox-src="images/screenshot-item-scanner.png" data-lightbox-caption="Analizador y Comparador de Objetos OCR">
+              <figure class="forged-shot shot-primary tilt-card spotlight-card reveal-curtain" data-scroll-3d data-lightbox-src="images/screenshot-item-scanner.png" data-lightbox-caption="Analizador y Comparador de Objetos OCR">
                 <div class="frame-corners" aria-hidden="true"></div>
                 <img src="images/screenshot-item-scanner.png" alt="Escáner y comparador de objetos Diablo IV" loading="lazy" />
                 <figcaption data-i18n="scanner.cap1">Comparador Equipado vs Bolsa + Plan de crafteo</figcaption>
               </figure>
-              <figure class="forged-shot shot-secondary tilt-card" data-lightbox-src="images/screenshot-build-skills.png" data-lightbox-caption="Árbol de Habilidades interactivo con Camino de Leveo">
+              <figure class="forged-shot shot-secondary tilt-card spotlight-card reveal-curtain" data-scroll-3d data-lightbox-src="images/screenshot-build-skills.png" data-lightbox-caption="Árbol de Habilidades interactivo con Camino de Leveo">
                 <div class="frame-corners" aria-hidden="true"></div>
                 <img src="images/screenshot-build-skills.png" alt="Árbol de habilidades Diablo IV con camino de leveo" loading="lazy" />
                 <figcaption data-i18n="scanner.cap2">Árbol original con Camino de Leveo paso a paso</figcaption>
               </figure>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER III.B: HORIZONTAL SCROLL-DRIVEN GALLERY ==================== -->
+    <section class="chapter-section gallery-chapter" id="galeria">
+      <div class="rune-sigil sigil-left" data-scroll-rotate="-0.05" aria-hidden="true"></div>
+      <div class="section-wrap">
+        <header class="chapter-head reveal-up">
+          <span class="chapter-numeral">III · CRÓNICAS VISUALES</span>
+          <h2 class="chapter-title" data-i18n="gallery.title">Cada detalle de tu build, sin abrir el navegador</h2>
+          <p class="chapter-desc" data-i18n="gallery.desc">
+            Desplázate para recorrer las pantallas reales de Sanctuary Codex. Pulsa cualquier captura para inspeccionarla a resolución completa.
+          </p>
+        </header>
+      </div>
+
+      <div class="parallax-ribbon-wrap">
+        <div class="parallax-ribbon" data-scroll-x="-160">
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-tierlist.png" data-lightbox-caption="Tier Lists en vivo">
+            <img src="images/screenshot-tierlist.png" alt="Tier Lists" loading="lazy" />
+            <figcaption data-i18n="tab.tierlist">Tier Lists</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-build-paragon.png" data-lightbox-caption="Tableros de Paragón rotados">
+            <img src="images/screenshot-build-paragon.png" alt="Tableros de Paragón" loading="lazy" />
+            <figcaption data-i18n="tab.paragon">Paragón</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-build-gear.png" data-lightbox-caption="Equipo, Templados y Afijos Horádricos">
+            <img src="images/screenshot-build-gear.png" alt="Equipo y Afijos" loading="lazy" />
+            <figcaption data-i18n="tab.gear">Equipo y Afijos</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-build-warplans.png" data-lightbox-caption="Planes de Guerra (9 árboles)">
+            <img src="images/screenshot-build-warplans.png" alt="Planes de Guerra" loading="lazy" />
+            <figcaption data-i18n="tab.warplans">Planes de Guerra</figcaption>
+          </figure>
+        </div>
+
+        <div class="parallax-ribbon ribbon-reverse" data-scroll-x="160">
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-boss-farming.png" data-lightbox-caption="Jefes de Guarida y Target Farming">
+            <img src="images/screenshot-boss-farming.png" alt="Jefes de Guarida" loading="lazy" />
+            <figcaption data-i18n="tab.bosses">Jefes y Farmeo</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-build-mercenary.png" data-lightbox-caption="Árbol de Mercenarios y Refuerzos">
+            <img src="images/screenshot-build-mercenary.png" alt="Mercenarios" loading="lazy" />
+            <figcaption data-i18n="tab.mercenary">Mercenarios</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-farming-checklist.png" data-lightbox-caption="Lista de Farmeo sincronizada">
+            <img src="images/screenshot-farming-checklist.png" alt="Lista de Farmeo" loading="lazy" />
+            <figcaption data-i18n="tab.checklist">Lista de Farmeo</figcaption>
+          </figure>
+          <figure class="ribbon-card spotlight-card" data-lightbox-src="images/screenshot-build-priority.png" data-lightbox-caption="Aspectos y Prioridades de Estadísticas">
+            <img src="images/screenshot-build-priority.png" alt="Aspectos y Prioridades" loading="lazy" />
+            <figcaption data-i18n="gallery.prio">Aspectos &amp; Stats</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -250,7 +333,7 @@
         </header>
 
         <div class="platform-grid">
-          <article class="platform-tablet reveal-up tilt-card">
+          <article class="platform-tablet reveal-up tilt-card spotlight-card">
             <div class="frame-corners" aria-hidden="true"></div>
             <div class="platform-top">
               <span class="platform-badge badge-win">WINDOWS 10 / 11 · x64</span>
@@ -273,7 +356,7 @@
             </a>
           </article>
 
-          <article class="platform-tablet reveal-up tilt-card">
+          <article class="platform-tablet reveal-up tilt-card spotlight-card">
             <div class="frame-corners" aria-hidden="true"></div>
             <div class="platform-top">
               <span class="platform-badge badge-apk">ANDROID 8.0+ · PS5 &amp; XBOX</span>
@@ -313,7 +396,7 @@
         </header>
 
         <div class="proof-grid">
-          <figure class="proof-card reveal-up tilt-card" data-lightbox-src="images/screenshot-virustotal.png" data-lightbox-caption="Análisis VirusTotal: 0/63 motores limpio">
+          <figure class="proof-card reveal-up tilt-card spotlight-card reveal-curtain" data-lightbox-src="images/screenshot-virustotal.png" data-lightbox-caption="Análisis VirusTotal: 0/63 motores limpio">
             <div class="frame-corners" aria-hidden="true"></div>
             <img src="images/screenshot-virustotal.png" alt="VirusTotal 0 de 63 detecciones limpio" loading="lazy" />
             <figcaption>
@@ -322,7 +405,7 @@
             </figcaption>
           </figure>
 
-          <figure class="proof-card reveal-up tilt-card" data-lightbox-src="images/screenshot-performance.png" data-lightbox-caption="Uso real de CPU y memoria en segundo plano">
+          <figure class="proof-card reveal-up tilt-card spotlight-card reveal-curtain" data-lightbox-src="images/screenshot-performance.png" data-lightbox-caption="Uso real de CPU y memoria en segundo plano">
             <div class="frame-corners" aria-hidden="true"></div>
             <img src="images/screenshot-performance.png" alt="Consumo real de CPU y RAM de Sanctuary Codex" loading="lazy" />
             <figcaption>
