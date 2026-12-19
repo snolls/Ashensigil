@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanctuary Codex — Grimorio Interactivo y Escáner para Diablo IV (Windows & Android)</title>
+  <meta name="description" content="Compañero nativo para Diablo IV en Windows y Android. Tier Lists en vivo, Árboles de Habilidades con Camino de Leveo, Tableros de Paragón, Planes de Guerra, Target Farming y Escáner OCR 100% seguro." />
+  <meta property="og:title" content="Sanctuary Codex — Diablo IV Companion (PC & Android)" />
+  <meta property="og:description" content="Builds interactivas, Escáner y Comparador de Objetos OCR en vivo (PC y consola PS5/Xbox), Paragón, Planes de Guerra y Target Farming." />
+  <meta property="og:image" content="https://snolls.github.io/Sanctuary-Codex/images/social-preview.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0a070c" />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll progress ember filament -->
+  <div class="ember-progress" id="emberProgress" aria-hidden="true"></div>
+
+  <!-- Atmospheric embers canvas (fixed behind content, pauses when hidden) -->
+  <canvas id="embersCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle film grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Top Obsidian Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#inicio" class="brand-link" aria-label="Sanctuary Codex">
+        <img src="images/logo.png" alt="Sanctuary Codex" class="brand-crest" />
+        <span class="brand-wordmark">
+          <strong>SANCTUARY CODEX</strong>
+          <small data-i18n="brand.sub">DIABLO IV · WINDOWS &amp; ANDROID</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#grimorio" class="nav-link" data-section="grimorio" data-i18n="nav.grimoire">Grimorio</a>
+        <a href="#escaner" class="nav-link" data-section="escaner" data-i18n="nav.scanner">Escáner OCR</a>
+        <a href="#plataformas" class="nav-link" data-section="plataformas" data-i18n="nav.platforms">PC &amp; Android</a>
+        <a href="#confianza" class="nav-link" data-section="confianza" data-i18n="nav.trust">Seguridad</a>
+        <a href="#descarga" class="nav-link nav-cta" data-section="descarga" data-i18n="nav.download">Descargar</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="https://github.com/snolls/Sanctuary-Codex" target="_blank" rel="noopener" class="gh-icon-btn" title="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menú">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="#inicio" class="drawer-link" data-i18n="nav.home">Inicio</a>
+    <a href="#grimorio" class="drawer-link" data-i18n="nav.grimoire">Grimorio</a>
+    <a href="#escaner" class="drawer-link" data-i18n="nav.scanner">Escáner OCR</a>
+    <a href="#plataformas" class="drawer-link" data-i18n="nav.platforms">PC &amp; Android</a>
+    <a href="#confianza" class="drawer-link" data-i18n="nav.trust">Seguridad</a>
+    <a href="#descarga" class="drawer-link drawer-cta" data-i18n="nav.download">Descargar ahora</a>
+  </div>
+
+  <!-- Right-side Chapter Runes Scroll-Spy (Desktop) -->
+  <aside class="chapter-rail" aria-label="Capítulos">
+    <a href="#inicio" class="rail-dot active" data-section="inicio"><span data-i18n="nav.home">Inicio</span></a>
+    <a href="#grimorio" class="rail-dot" data-section="grimorio"><span data-i18n="nav.grimoire">Grimorio</span></a>
+    <a href="#escaner" class="rail-dot" data-section="escaner"><span data-i18n="nav.scanner">Escáner OCR</span></a>
+    <a href="#plataformas" class="rail-dot" data-section="plataformas"><span data-i18n="nav.platforms">PC &amp; Android</span></a>
+    <a href="#confianza" class="rail-dot" data-section="confianza"><span data-i18n="nav.trust">Seguridad</span></a>
+    <a href="#descarga" class="rail-dot" data-section="descarga"><span data-i18n="nav.download">Descargar</span></a>
+  </aside>
+
+  <main>
+    <!-- ==================== CHAPTER I: HERO PARALLAX ==================== -->
+    <section class="hero-stage" id="inicio">
+      <div class="hero-parallax-bg" data-parallax-speed="0.22" style="background-image: url('images/hero-banner.jpg');"></div>
+      <div class="hero-hellfire-glow" data-parallax-speed="0.38"></div>
+      <div class="hero-vignette"></div>
+
+      <div class="hero-content">
+        <div class="hero-seal reveal-up">
+          <img src="images/logo.png" alt="Emblema Sanctuary Codex" />
+        </div>
+
+        <p class="hero-kicker reveal-up" data-i18n="hero.kicker">DIABLO IV · TEMPORADA ACTUAL · GRATUITO Y OPEN SOURCE</p>
+        <h1 class="hero-title reveal-up">SANCTUARY CODEX</h1>
+        <p class="hero-lead reveal-up" data-i18n="hero.lead">
+          El grimorio nativo que sustituye tus diez pestañas del navegador. Builds interactivas con árboles originales, tableros de Paragón, Planes de Guerra, Target Farming y escáner OCR en vivo para Windows, PS5 y Xbox.
+        </p>
+
+        <div class="hero-downloads reveal-up">
+          <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-crimson" id="heroWinBtn">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 5.55 10.35 4.5v7.1H3V5.55Zm0 12.9 7.35 1.05v-7.05H3v6Zm8.25 1.18L21 21v-8.55h-9.75v7.18Zm0-15.26v7.23H21V3l-9.75 1.37Z"/></svg>
+            </span>
+            <span class="btn-copy">
+              <strong data-i18n="dl.winBtn">Descargar para Windows</strong>
+              <small id="heroWinMeta">Windows x64 · Cargando versión…</small>
+            </span>
+          </a>
+
+          <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-gold" id="heroApkBtn">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.6 9.48 19.44 6.3a.42.42 0 0 0-.15-.57.42.42 0 0 0-.57.15l-1.88 3.25a11.4 11.4 0 0 0-9.68 0L5.28 5.88a.42.42 0 0 0-.57-.15.42.42 0 0 0-.15.57L6.4 9.48A10.77 10.77 0 0 0 1 18.5h22a10.77 10.77 0 0 0-5.4-9.02ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg>
+            </span>
+            <span class="btn-copy">
+              <strong data-i18n="dl.apkBtn">Descargar APK Android</strong>
+              <small id="heroApkMeta">Móvil / Consola · Cargando versión…</small>
+            </span>
+          </a>
+        </div>
+
+        <div class="hero-oath-strip reveal-up">
+          <span data-i18n="hero.oath1">Sin lectura de memoria (100% seguro)</span>
+          <i class="rune-sep">◆</i>
+          <span data-i18n="hero.oath2">VirusTotal 0/63 limpio</span>
+          <i class="rune-sep">◆</i>
+          <span data-i18n="hero.oath3">Bilingüe ES / EN oficial</span>
+          <i class="rune-sep">◆</i>
+          <span data-i18n="hero.oath4">Auto-actualizable sin reinstalar</span>
+        </div>
+      </div>
+
+      <a href="#grimorio" class="scroll-cue" aria-label="Explorar">
+        <span data-i18n="hero.scroll">DESCENDER AL GRIMORIO</span>
+        <i class="scroll-chevron"></i>
+      </a>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER II: INTERACTIVE GRIMOIRE SHOWCASE ==================== -->
+    <section class="chapter-section" id="grimorio">
+      <div class="section-wrap">
+        <header class="chapter-head reveal-up">
+          <span class="chapter-numeral">I · ARSENAL DE SANTUARIO</span>
+          <h2 class="chapter-title" data-i18n="grimoire.title">Todo el meta de Diablo IV en un solo altar</h2>
+          <p class="chapter-desc" data-i18n="grimoire.desc">
+            Cada panel reproduce la fidelidad visual del juego: árboles de habilidades con arte oficial de clase, tableros de Paragón girados al detalle, Planes de Guerra de temporada y listas de farmeo sincronizadas.
+          </p>
+        </header>
+
+        <div class="grimoire-tabs reveal-up" role="tablist" aria-label="Módulos de Sanctuary Codex">
+          <button type="button" class="g-tab active" data-tab="tierlist" role="tab" aria-selected="true" data-i18n="tab.tierlist">Tier Lists</button>
+          <button type="button" class="g-tab" data-tab="skills" role="tab" aria-selected="false" data-i18n="tab.skills">Árbol y Leveo</button>
+          <button type="button" class="g-tab" data-tab="gear" role="tab" aria-selected="false" data-i18n="tab.gear">Equipo y Afijos</button>
+          <button type="button" class="g-tab" data-tab="paragon" role="tab" aria-selected="false" data-i18n="tab.paragon">Paragón</button>
+          <button type="button" class="g-tab" data-tab="warplans" role="tab" aria-selected="false" data-i18n="tab.warplans">Planes de Guerra</button>
+          <button type="button" class="g-tab" data-tab="mercenary" role="tab" aria-selected="false" data-i18n="tab.mercenary">Mercenarios</button>
+          <button type="button" class="g-tab" data-tab="bosses" role="tab" aria-selected="false" data-i18n="tab.bosses">Jefes y Farmeo</button>
+          <button type="button" class="g-tab" data-tab="checklist" role="tab" aria-selected="false" data-i18n="tab.checklist">Lista de Farmeo</button>
+        </div>
+
+        <div class="grimoire-stage reveal-up">
+          <div class="grimoire-frame tilt-card" id="grimoireFrame" data-lightbox-src="images/screenshot-tierlist.png" data-lightbox-caption="Tier Lists en vivo (S+, S, A, B, C, D)">
+            <div class="frame-corners" aria-hidden="true"></div>
+            <img id="grimoireImg" src="images/screenshot-tierlist.png" alt="Sanctuary Codex — Tier Lists en vivo" loading="eager" />
+            <div class="frame-zoom-badge" data-i18n="ui.zoom">Ampliar captura</div>
+          </div>
+
+          <div class="grimoire-meta">
+            <span class="meta-tag" id="grimoireTag">META EN TIEMPO REAL</span>
+            <h3 class="meta-title" id="grimoireTitle">Tier Lists vivas con soporte S+</h3>
+            <p class="meta-body" id="grimoireDesc">
+              Endgame, Leveling, Pit Push, Speedfarming y Bossing sincronizados al instante. Filtra por clase, guarda tus builds favoritas y detecta cambios de tier con indicadores de subida y bajada.
+            </p>
+            <ul class="meta-points" id="grimoirePoints">
+              <li>Soporte automático para builds S+, S, A, B, C y D</li>
+              <li>Variantes sincronizadas (Inicial, Juego medio, Endgame, Mítico)</li>
+              <li>Traducción oficial del juego en español e inglés al instante</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER III: PARALLAX OCR SCANNER SPOTLIGHT ==================== -->
+    <section class="chapter-section scanner-chapter" id="escaner">
+      <div class="scanner-parallax-veil" data-parallax-speed="0.16" aria-hidden="true"></div>
+      <div class="section-wrap">
+        <div class="split-showcase">
+          <div class="split-copy reveal-up">
+            <span class="chapter-numeral">II · JUICIO DEL HERRERO</span>
+            <h2 class="chapter-title" data-i18n="scanner.title">Escanea cualquier objeto. Decide en dos segundos.</h2>
+            <p class="chapter-desc" data-i18n="scanner.desc">
+              Apunta al objeto en tu inventario o baúl y pulsa tu tecla o botón del ratón (o haz una foto con el móvil si juegas en PS5 o Xbox). El motor OCR offline lee afijos base, afijos mayores ★, templados, afijos horádricos y poder legendario, y te dice exactamente qué hacer.
+            </p>
+
+            <div class="oath-list">
+              <article class="oath-item">
+                <h4 data-i18n="scanner.f1t">Comparador justo Equipado vs Bolsa / Baúl</h4>
+                <p data-i18n="scanner.f1d">Evalúa el techo real sobre estadísticas base omitiendo maximización, templados o aspectos que puedes imbuir al objeto nuevo.</p>
+              </article>
+              <article class="oath-item">
+                <h4 data-i18n="scanner.f2t">Plan de acción paso a paso</h4>
+                <p data-i18n="scanner.f2d">Indica qué afijo reencantar en el Ocultista, qué templado aplicar en el Herrero, qué estadística priorizar al Maximizar y qué gema o runa engarzar.</p>
+              </article>
+              <article class="oath-item">
+                <h4 data-i18n="scanner.f3t">100% legal y offline</h4>
+                <p data-i18n="scanner.f3d">Jamás toca archivos ni memoria de Diablo IV. Solo lee una captura de pantalla local (Windows OCR) o una foto de cámara (ML Kit offline en Android).</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="split-visual reveal-up" data-parallax-offset="36">
+            <div class="forged-gallery-stack">
+              <figure class="forged-shot shot-primary tilt-card" data-lightbox-src="images/screenshot-item-scanner.png" data-lightbox-caption="Analizador y Comparador de Objetos OCR">
+                <div class="frame-corners" aria-hidden="true"></div>
+                <img src="images/screenshot-item-scanner.png" alt="Escáner y comparador de objetos Diablo IV" loading="lazy" />
+                <figcaption data-i18n="scanner.cap1">Comparador Equipado vs Bolsa + Plan de crafteo</figcaption>
+              </figure>
+              <figure class="forged-shot shot-secondary tilt-card" data-lightbox-src="images/screenshot-build-skills.png" data-lightbox-caption="Árbol de Habilidades interactivo con Camino de Leveo">
+                <div class="frame-corners" aria-hidden="true"></div>
+                <img src="images/screenshot-build-skills.png" alt="Árbol de habilidades Diablo IV con camino de leveo" loading="lazy" />
+                <figcaption data-i18n="scanner.cap2">Árbol original con Camino de Leveo paso a paso</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER IV: DUAL PLATFORM (PC + ANDROID) ==================== -->
+    <section class="chapter-section" id="plataformas">
+      <div class="section-wrap">
+        <header class="chapter-head reveal-up">
+          <span class="chapter-numeral">III · DOS REINOS, UN MISMO CÓDICE</span>
+          <h2 class="chapter-title" data-i18n="plat.title">Diseñada para PC y forjada para consola en Android</h2>
+          <p class="chapter-desc" data-i18n="plat.desc">
+            Misma base de datos oficial, mismos árboles interactivos y actualizaciones independientes para que ninguna plataforma moleste a la otra.
+          </p>
+        </header>
+
+        <div class="platform-grid">
+          <article class="platform-tablet reveal-up tilt-card">
+            <div class="frame-corners" aria-hidden="true"></div>
+            <div class="platform-top">
+              <span class="platform-badge badge-win">WINDOWS 10 / 11 · x64</span>
+              <span class="platform-ver" id="cardWinVer">v1.0.53</span>
+            </div>
+            <h3 data-i18n="plat.winTitle">Sanctuary Codex Desktop</h3>
+            <p class="platform-lead" data-i18n="plat.winLead">Pensada para segundo monitor o Alt+Tab instantáneo mientras farmeas en PC.</p>
+            <ul class="platform-specs">
+              <li data-i18n="plat.w1">Captura global con cualquier tecla, combinación o botón del ratón (ej. botón central)</li>
+              <li data-i18n="plat.w2">OCR nativo de Windows ultrarrápido (~400 ms) con recorte manual ajustable</li>
+              <li data-i18n="plat.w3">Tableros de Paragón, Habilidades y Planes de Guerra a pantalla completa</li>
+              <li data-i18n="plat.w4">Actualización silenciosa automática que respeta tu pantalla y accesos directos</li>
+              <li data-i18n="plat.w5">Consumo mínimo de RAM y CPU mientras Diablo IV corre en primer plano</li>
+            </ul>
+            <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-crimson full-w" id="cardWinBtn">
+              <span class="btn-copy">
+                <strong data-i18n="dl.winBtn">Descargar para Windows</strong>
+                <small id="cardWinMeta">Instalador .exe · GitHub Releases</small>
+              </span>
+            </a>
+          </article>
+
+          <article class="platform-tablet reveal-up tilt-card">
+            <div class="frame-corners" aria-hidden="true"></div>
+            <div class="platform-top">
+              <span class="platform-badge badge-apk">ANDROID 8.0+ · PS5 &amp; XBOX</span>
+              <span class="platform-ver" id="cardApkVer">v1.0.48</span>
+            </div>
+            <h3 data-i18n="plat.apkTitle">Sanctuary Codex Android</h3>
+            <p class="platform-lead" data-i18n="plat.apkLead">Lleva el escáner y tus builds al sofá: ideal para jugadores de consola y tablet.</p>
+            <ul class="platform-specs">
+              <li data-i18n="plat.a1">Escáner por cámara o galería con Google ML Kit OCR 100% offline en tu dispositivo</li>
+              <li data-i18n="plat.a2">Soporte de 1 foto (lado a lado en TV) y 2 fotos separadas para comparar objetos</li>
+              <li data-i18n="plat.a3">Zoom táctil con pellizco en Paragón, Árbol de Habilidades y Planes de Guerra</li>
+              <li data-i18n="plat.a4">Auto-actualizador nativo con barra de progreso y firma persistente</li>
+              <li data-i18n="plat.a5">Caché local IndexedDB para consultar tus builds incluso con conexión lenta</li>
+            </ul>
+            <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-gold full-w" id="cardApkBtn">
+              <span class="btn-copy">
+                <strong data-i18n="dl.apkBtn">Descargar APK Android</strong>
+                <small id="cardApkMeta">Paquete .apk firmado · GitHub Releases</small>
+              </span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER V: TRUST, PERFORMANCE & VIRUSTOTAL ==================== -->
+    <section class="chapter-section" id="confianza">
+      <div class="section-wrap">
+        <header class="chapter-head reveal-up">
+          <span class="chapter-numeral">IV · TRANSPARENCIA Y RENDIMIENTO</span>
+          <h2 class="chapter-title" data-i18n="trust.title">Ligera, auditable y 100% libre de telemetría</h2>
+          <p class="chapter-desc" data-i18n="trust.desc">
+            Código abierto bajo licencia MIT, compilación pública en GitHub Actions y cero rastreo. Puedes revisar el código o verificar cada ejecutable en VirusTotal.
+          </p>
+        </header>
+
+        <div class="proof-grid">
+          <figure class="proof-card reveal-up tilt-card" data-lightbox-src="images/screenshot-virustotal.png" data-lightbox-caption="Análisis VirusTotal: 0/63 motores limpio">
+            <div class="frame-corners" aria-hidden="true"></div>
+            <img src="images/screenshot-virustotal.png" alt="VirusTotal 0 de 63 detecciones limpio" loading="lazy" />
+            <figcaption>
+              <strong data-i18n="trust.vtTitle">VirusTotal 0 / 63 limpio</strong>
+              <span data-i18n="trust.vtDesc">Instalador verificado sin falsos positivos ni código ofuscado.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="proof-card reveal-up tilt-card" data-lightbox-src="images/screenshot-performance.png" data-lightbox-caption="Uso real de CPU y memoria en segundo plano">
+            <div class="frame-corners" aria-hidden="true"></div>
+            <img src="images/screenshot-performance.png" alt="Consumo real de CPU y RAM de Sanctuary Codex" loading="lazy" />
+            <figcaption>
+              <strong data-i18n="trust.perfTitle">Impacto mínimo en FPS</strong>
+              <span data-i18n="trust.perfDesc">CPU en reposo cercana al 0% y memoria optimizada mientras juegas.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <div class="gothic-divider" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+
+    <!-- ==================== CHAPTER VI: FINAL DOWNLOAD ALTAR ==================== -->
+    <section class="chapter-section altar-chapter" id="descarga">
+      <div class="altar-bg" data-parallax-speed="0.18" style="background-image: url('images/hero-banner.jpg');"></div>
+      <div class="altar-overlay"></div>
+
+      <div class="section-wrap altar-inner reveal-up">
+        <img src="images/logo.png" alt="Sanctuary Codex" class="altar-crest" />
+        <span class="chapter-numeral">V · DESCARGA OFICIAL</span>
+        <h2 class="chapter-title" data-i18n="cta.title">Forja tu temporada sin distracciones</h2>
+        <p class="chapter-desc" data-i18n="cta.desc">
+          Descarga directamente desde GitHub Releases la última versión compilada para tu plataforma. Sin cuentas, sin anuncios y sin costes ocultos.
+        </p>
+
+        <div class="hero-downloads">
+          <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-crimson" id="footerWinBtn">
+            <span class="btn-copy">
+              <strong data-i18n="dl.winBtn">Descargar para Windows</strong>
+              <small id="footerWinMeta">Windows x64 (.exe)</small>
+            </span>
+          </a>
+          <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest" class="forged-btn forged-btn-gold" id="footerApkBtn">
+            <span class="btn-copy">
+              <strong data-i18n="dl.apkBtn">Descargar APK Android</strong>
+              <small id="footerApkMeta">Android 8.0+ (.apk)</small>
+            </span>
+          </a>
+        </div>
+
+        <div class="altar-links">
+          <a href="https://github.com/snolls/Sanctuary-Codex" target="_blank" rel="noopener" data-i18n="cta.repo">Repositorio GitHub</a>
+          <span>·</span>
+          <a href="https://github.com/snolls/Sanctuary-Codex/releases" target="_blank" rel="noopener" data-i18n="cta.releases">Historial de versiones</a>
+          <span>·</span>
+          <a href="https://github.com/snolls/Sanctuary-Codex/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="cta.privacy">Política de Privacidad</a>
+          <span>·</span>
+          <a href="https://github.com/snolls/Sanctuary-Codex/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="cta.license">Licencia MIT</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p data-i18n="footer.copy">Sanctuary Codex · Proyecto comunitario de código abierto bajo licencia MIT.</p>
+      <p class="footer-legal" data-i18n="footer.legal">
+        Diablo IV es una marca registrada de Blizzard Entertainment, Inc. Sanctuary Codex es una herramienta independiente de fans no afiliada ni respaldada por Blizzard Entertainment ni Maxroll.gg.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Full-resolution Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar">&times;</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
