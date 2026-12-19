@@ -1,5 +1,4 @@
-## 📱 Novedades de Sanctuary Codex Android v1.1.0
+## 📱 Novedades de Sanctuary Codex Android v1.1.1
 
-### 🐛 Formulario interno para reportar bugs y sugerencias
-- **Sin salir de la app ni cuenta de GitHub**: pulsa **Reportar bug** en la cabecera para abrir el formulario integrado y enviar errores o ideas directamente a GitHub Issues con tu plataforma (`Android APK`) y versión pre-rellenadas.
-- **Confirmación al instante**: muestra el número de incidencia creada con enlace opcional para consultarla.
+### 🐛 Mejora en el formulario de reporte de bugs
+- **Contador de caracteres en tiempo real**: los campos obligatorios (**Resumen breve** y **¿Qué ha ocurrido?**) muestran el mínimo necesario (`X / 4 mín.` y `X / 10 mín.`) en ámbar y pasan a verde al completarse.

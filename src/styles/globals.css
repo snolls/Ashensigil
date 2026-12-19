@@ -5634,6 +5634,27 @@ input {
   color: #c7c1d6;
 }
 
+.bug-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bug-char-counter {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bug-char-counter.is-short {
+  color: #fbbf24;
+}
+
+.bug-char-counter.is-ok {
+  color: #4ade80;
+}
+
 .bug-input,
 .bug-textarea {
   width: 100%;

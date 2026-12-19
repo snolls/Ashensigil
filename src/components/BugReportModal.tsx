@@ -67,7 +67,11 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
 
   const areas = lang === 'enus' ? AREAS_EN : AREAS_ES;
   const verDisplay = appVersion ? `v${appVersion}` : 'v1.0';
-  const canSubmit = title.trim().length >= 4 && description.trim().length >= 10 && !submitting;
+  const titleLen = title.trim().length;
+  const descLen = description.trim().length;
+  const titleOk = titleLen >= 4;
+  const descOk = descLen >= 10;
+  const canSubmit = titleOk && descOk && !submitting;
 
   const resetForm = () => {
     setTitle('');
@@ -257,9 +261,16 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
               />
 
               <div className="bug-field">
-                <label className="bug-label">
-                  {tr(lang, 'Resumen breve *', 'Short summary *')}
-                </label>
+                <div className="bug-label-row">
+                  <label className="bug-label">
+                    {tr(lang, 'Resumen breve *', 'Short summary *')}
+                  </label>
+                  <span className={`bug-char-counter ${titleOk ? 'is-ok' : 'is-short'}`}>
+                    {titleOk
+                      ? `${titleLen} / 140`
+                      : tr(lang, `${titleLen} / 4 mín.`, `${titleLen} / 4 min.`)}
+                  </span>
+                </div>
                 <input
                   type="text"
                   className="bug-input"
@@ -294,11 +305,18 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
               </div>
 
               <div className="bug-field">
-                <label className="bug-label">
-                  {kind === 'bug'
-                    ? tr(lang, '¿Qué ha ocurrido? *', 'What happened? *')
-                    : tr(lang, 'Describe tu idea *', 'Describe your idea *')}
-                </label>
+                <div className="bug-label-row">
+                  <label className="bug-label">
+                    {kind === 'bug'
+                      ? tr(lang, '¿Qué ha ocurrido? *', 'What happened? *')
+                      : tr(lang, 'Describe tu idea *', 'Describe your idea *')}
+                  </label>
+                  <span className={`bug-char-counter ${descOk ? 'is-ok' : 'is-short'}`}>
+                    {descOk
+                      ? `${descLen} / 4000`
+                      : tr(lang, `${descLen} / 10 mín.`, `${descLen} / 10 min.`)}
+                  </span>
+                </div>
                 <textarea
                   className="bug-textarea"
                   rows={4}
