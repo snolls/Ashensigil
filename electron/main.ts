@@ -28,6 +28,8 @@ interface WindowBoundsState {
 
 const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000; // Check GitHub Releases every 5 minutes
 const UPDATE_FOCUS_COOLDOWN_MS = 2 * 60 * 1000; // Re-check on window focus / resume if >=2 min since last check
+const BUG_RELAY_URL =
+  process.env.SC_BUG_RELAY_URL || 'https://sanctuary-codex-bugs.alexperezsoto.workers.dev';
 
 const DEFAULT_PREFS: AppPreferences = {
   language: 'eses',
@@ -621,6 +623,66 @@ function registerIpcHandlers(): void {
   ipcMain.handle('d4:check-for-updates', async (_ev, manual = true) => updater.checkForUpdates(Boolean(manual)));
   ipcMain.handle('d4:download-update', async () => updater.downloadUpdate());
   ipcMain.handle('d4:install-update', () => updater.quitAndInstall());
+
+  ipcMain.handle('d4:submit-bug-report', async (_ev, raw: unknown) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ok: false, error: 'Datos del reporte inválidos.' };
+    }
+    const relayUrl = BUG_RELAY_URL.trim();
+    if (!relayUrl) {
+      return { ok: false, notConfigured: true, error: 'Relay de reportes aún no configurado.' };
+    }
+    const obj = raw as Record<string, unknown>;
+    const clean = (v: unknown, max: number) =>
+      typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '';
+
+    const payload = {
+      type: obj.type === 'feature' ? 'feature' : 'bug',
+      title: clean(obj.title, 140),
+      description: clean(obj.description, 4000),
+      steps: clean(obj.steps, 2000),
+      area: clean(obj.area, 100),
+      platform: clean(obj.platform, 80) || 'Windows Desktop (.exe)',
+      appVersion: clean(obj.appVersion, 32) || `v${app.getVersion()}`,
+      language: assertLang(obj.language),
+      contact: clean(obj.contact, 100),
+      website: clean(obj.website, 80),
+    };
+
+    if (payload.title.length < 4 || payload.description.length < 10) {
+      return { ok: false, error: 'Completa el título (mín. 4 caracteres) y la descripción (mín. 10).' };
+    }
+
+    try {
+      const res = await fetch(relayUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': `Sanctuary-Codex-Desktop/${app.getVersion()}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const data = (await res.json().catch(() => null)) as any;
+      if (!res.ok || !data?.ok) {
+        return {
+          ok: false,
+          error: data?.error || `Error del servidor de reportes (HTTP ${res.status})`,
+        };
+      }
+      return {
+        ok: true,
+        issueNumber: typeof data.issueNumber === 'number' ? data.issueNumber : undefined,
+        issueUrl: typeof data.issueUrl === 'string' ? data.issueUrl : undefined,
+      };
+    } catch (err: any) {
+      return {
+        ok: false,
+        error: err?.message || 'No se pudo conectar con el servidor de reportes.',
+      };
+    }
+  });
 }
 
 // Bind Windows Taskbar icon & jump-list cleanly to the installed appId

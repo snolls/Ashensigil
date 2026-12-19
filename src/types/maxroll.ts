@@ -528,6 +528,27 @@ export interface AppUpdateState {
   isPackaged: boolean;
 }
 
+export interface BugReportPayload {
+  type: 'bug' | 'feature';
+  title: string;
+  description: string;
+  steps?: string;
+  area?: string;
+  platform: string;
+  appVersion: string;
+  language: GameLanguage;
+  contact?: string;
+  website?: string;
+}
+
+export interface BugReportResult {
+  ok: boolean;
+  issueNumber?: number;
+  issueUrl?: string;
+  error?: string;
+  notConfigured?: boolean;
+}
+
 export interface D4DesktopApi {
   getCategories: () => Promise<TierCategoryMeta[]>;
   getTierListCached: (category: TierCategoryKey, lang?: GameLanguage) => Promise<TierListData | null>;
@@ -560,6 +581,7 @@ export interface D4DesktopApi {
     captureId?: string
   ) => Promise<ScannerCaptureResult>;
   onScannerCapture: (cb: (ev: ScannerCaptureEvent) => void) => () => void;
+  submitBugReport: (payload: BugReportPayload) => Promise<BugReportResult>;
 }
 
 declare global {

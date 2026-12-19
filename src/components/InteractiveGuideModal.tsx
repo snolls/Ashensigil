@@ -95,6 +95,26 @@ export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
     descEn:
       'Open "? Guide" in the top bar anytime for interactive demos of every module.',
   },
+  {
+    version: '1.1.0',
+    icon: 'farm',
+    titleEs: 'Generador de Filtro de Botín D4 en 1 clic',
+    titleEn: '1-Click Diablo IV Loot Filter Generator',
+    descEs:
+      'En cualquier build (Equipo), pulsa "Filtro de Botín D4" para generar y copiar el código oficial listo para importar en Diablo IV: 2 reglas por ranura (4/4 stats en rojo y 3+ en magenta) + 2 filtros opcionales de ocultado.',
+    descEn:
+      'Inside any build (Gear), click "D4 Loot Filter" to generate and copy the official Diablo IV import code: 2 rules per slot (4/4 stats in red, 3+ in magenta) + 2 optional hide rules.',
+  },
+  {
+    version: '1.1.0',
+    icon: 'guide',
+    titleEs: 'Formulario interno de Reporte de Bugs e Ideas',
+    titleEn: 'In-App Bug & Feature Report Form',
+    descEs:
+      'Pulsa "Reportar bug" en la barra superior para enviar errores o sugerencias sin salir de la app ni necesitar cuenta de GitHub. Se publican directamente en el repositorio oficial.',
+    descEn:
+      'Click "Report bug" in the top bar to submit bugs or ideas directly inside the app — no GitHub account needed.',
+  },
 ];
 
 export function compareSemverSimple(a: string, b: string): number {

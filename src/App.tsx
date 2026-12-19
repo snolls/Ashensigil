@@ -31,6 +31,7 @@ import { BossLootView } from './components/BossLootView';
 import { HubResourcesView } from './components/HubResourcesView';
 import { FarmingChecklistView } from './components/FarmingChecklistView';
 import { UpdateModal } from './components/UpdateModal';
+import { BugReportModal } from './components/BugReportModal';
 import {
   compareSemverSimple,
   getNewFeaturesSince,
@@ -168,6 +169,7 @@ export const App: React.FC = () => {
   const [guideMode, setGuideMode] = useState<'full' | 'whats_new'>('full');
   const [guideWhatsNew, setGuideWhatsNew] = useState<WhatsNewItem[]>([]);
   const [guideInitialStep, setGuideInitialStep] = useState<number>(0);
+  const [bugReportOpen, setBugReportOpen] = useState<boolean>(false);
   const currentVersionRef = useRef<string>('1.0.0');
 
   const closeInteractiveGuide = useCallback(() => {
@@ -1066,24 +1068,11 @@ export const App: React.FC = () => {
 
           <button
             className="toggle-chip"
-            onClick={() => {
-              const plat = scannerStatus?.cameraMode
-                ? 'Android APK (Móvil / Tablet)'
-                : 'Windows Desktop (.exe)';
-              const ver = updateState.currentVersion ? `v${updateState.currentVersion}` : '';
-              const params = new URLSearchParams({
-                template: 'bug_report.yml',
-                platform: plat,
-                app_version: ver,
-              });
-              void window.d4Api.openExternal(
-                `https://github.com/snolls/Sanctuary-Codex/issues/new?${params.toString()}`
-              );
-            }}
+            onClick={() => setBugReportOpen(true)}
             title={tr(
               lang,
-              'Reportar un error o sugerencia en GitHub Issues',
-              'Report a bug or suggestion on GitHub Issues'
+              'Reportar un error o sugerencia desde la app',
+              'Report a bug or suggestion from inside the app'
             )}
           >
             <Bug size={13} color="#f87171" />
@@ -1433,6 +1422,17 @@ export const App: React.FC = () => {
           setUpdateDismissed(true);
         }}
         onOpenRelease={(url) => void window.d4Api.openExternal(url)}
+      />
+
+      <BugReportModal
+        open={bugReportOpen}
+        lang={lang}
+        platformLabel={
+          scannerStatus?.cameraMode ? 'Android APK (Móvil / Tablet)' : 'Windows Desktop (.exe)'
+        }
+        appVersion={updateState.currentVersion}
+        onClose={() => setBugReportOpen(false)}
+        onOpenExternal={(url) => void window.d4Api.openExternal(url)}
       />
 
       {scannerSettingsOpen && (

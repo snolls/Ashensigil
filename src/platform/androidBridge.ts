@@ -11,6 +11,7 @@ import { IndexedDbCacheStore } from './indexedDbCache';
 import { MlKitOcr, cropDataUrl } from './mlKitPlugin';
 import { clusterOcrLinesIntoTooltips } from './ocrColumnCluster';
 import { ApkUpdater } from './apkUpdaterPlugin';
+import { BUG_RELAY_URL } from '../config/bugRelay';
 import type {
   AppPreferences,
   AppUpdateState,
@@ -546,6 +547,58 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     onScannerCapture: (cb) => {
       scannerListeners.add(cb);
       return () => scannerListeners.delete(cb);
+    },
+    submitBugReport: async (payload) => {
+      const relayUrl = BUG_RELAY_URL.trim();
+      if (!relayUrl) {
+        return { ok: false, notConfigured: true, error: 'Relay de reportes aún no configurado.' };
+      }
+      try {
+        if (isNative) {
+          const res = await CapacitorHttp.post({
+            url: relayUrl,
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            data: payload,
+            connectTimeout: 15_000,
+            readTimeout: 15_000,
+          });
+          const data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+          if (res.status < 200 || res.status >= 300 || !data?.ok) {
+            return {
+              ok: false,
+              error: data?.error || `Error del servidor de reportes (HTTP ${res.status})`,
+            };
+          }
+          return {
+            ok: true,
+            issueNumber: typeof data.issueNumber === 'number' ? data.issueNumber : undefined,
+            issueUrl: typeof data.issueUrl === 'string' ? data.issueUrl : undefined,
+          };
+        }
+
+        const res = await fetch(relayUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          return { ok: false, error: data?.error || `Error HTTP ${res.status}` };
+        }
+        return {
+          ok: true,
+          issueNumber: typeof data.issueNumber === 'number' ? data.issueNumber : undefined,
+          issueUrl: typeof data.issueUrl === 'string' ? data.issueUrl : undefined,
+        };
+      } catch (err: any) {
+        return {
+          ok: false,
+          error: err?.message || 'No se pudo conectar con el servidor de reportes.',
+        };
+      }
     },
   };
 

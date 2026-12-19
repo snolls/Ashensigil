@@ -40,4 +40,6 @@ contextBridge.exposeInMainWorld('d4Api', {
     ipcRenderer.on('d4:scanner-capture', listener);
     return () => ipcRenderer.removeListener('d4:scanner-capture', listener);
   },
+  submitBugReport: (payload: Record<string, unknown>) =>
+    ipcRenderer.invoke('d4:submit-bug-report', payload),
 });
