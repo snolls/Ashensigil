@@ -85,6 +85,17 @@
       'cta.license': 'Licencia MIT',
       'footer.copy': '© 2026 snolls — Sanctuary Codex. Todos los derechos reservados bajo licencia MIT.',
       'footer.legal': 'Diablo IV es una marca registrada de Blizzard Entertainment, Inc. Sanctuary Codex es una herramienta independiente de fans no afiliada ni respaldada por Blizzard Entertainment ni Maxroll.gg.',
+      'faq.title': 'Dudas frecuentes sobre Sanctuary Codex',
+      'faq.q1': '¿Es legal y seguro usar Sanctuary Codex en Diablo IV?',
+      'faq.a1': 'Sí. Sanctuary Codex jamás lee la memoria ni toca archivos del cliente de Diablo IV, ni inyecta overlays ni automatiza acciones. El escáner solo analiza una captura de pantalla local o una foto desde Android mediante OCR offline, con 0/63 detecciones en VirusTotal y código abierto bajo licencia MIT.',
+      'faq.q2': '¿Cómo funciona el Generador de Filtro de Botín de Diablo IV en 1 clic?',
+      'faq.a2': 'Dentro de cualquier build en la pestaña Equipo, pulsa Filtro de Botín D4 para generar automáticamente el código oficial importable en Diablo IV usando las prioridades de afijos base por ranura, con 2 reglas por hueco (4/4 en rojo #FF0000 y 3+ en magenta #FF00CA) más 2 filtros opcionales de ocultado.',
+      'faq.q3': '¿Puedo usar Sanctuary Codex si juego a Diablo IV en PS5 o Xbox?',
+      'faq.a3': 'Sí. La app oficial de Android incluye las mismas builds, árboles interactivos, filtro de botín y un escáner con cámara offline (ML Kit) para fotografiar la pantalla de tu TV o monitor y saber al instante si un objeto mejora tu equipo.',
+      'faq.q4': '¿Sanctuary Codex es gratuito y tiene anuncios o telemetría?',
+      'faq.a4': 'Es 100% gratuito, de código abierto (MIT), sin anuncios, sin cuentas obligatorias y sin rastreo ni telemetría. Las actualizaciones se descargan directamente desde GitHub Releases.',
+      'meta.title': 'Sanctuary Codex — Builds, Filtro de Botín y Escáner OCR para Diablo IV (Windows & Android)',
+      'meta.desc': 'Descarga gratis Sanctuary Codex para Diablo IV en Windows y Android. Tier Lists en vivo, Builds interactivas, Generador de Filtro de Botín en 1 clic, Paragón, Planes de Guerra, Target Farming y Escáner OCR 100% seguro.',
     },
     en: {
       'brand.sub': 'DIABLO IV · WINDOWS & ANDROID',
@@ -164,6 +175,17 @@
       'cta.license': 'MIT License',
       'footer.copy': '© 2026 snolls — Sanctuary Codex. All rights reserved under the MIT License.',
       'footer.legal': 'Diablo IV is a registered trademark of Blizzard Entertainment, Inc. Sanctuary Codex is an independent fan tool not affiliated with or endorsed by Blizzard Entertainment or Maxroll.gg.',
+      'faq.title': 'Frequently Asked Questions',
+      'faq.q1': 'Is Sanctuary Codex safe and legal to use with Diablo IV?',
+      'faq.a1': 'Yes. Sanctuary Codex never reads memory, touches Diablo IV game files, injects overlays, or automates gameplay. The scanner only inspects a local screenshot or Android camera photo via offline OCR, with 0/63 VirusTotal detections and open-source MIT code.',
+      'faq.q2': 'How does the 1-Click Diablo IV Loot Filter Generator work?',
+      'faq.a2': 'Inside any build under the Gear tab, click D4 Loot Filter to generate an official Diablo IV import code based on slot base-affix priorities: 2 rules per slot (4/4 in red #FF0000 and 3+ in magenta #FF00CA) plus 2 optional hide filters.',
+      'faq.q3': 'Can I use Sanctuary Codex on PS5 or Xbox?',
+      'faq.a3': 'Yes. The official Android APK includes the same builds, interactive trees, loot filter generator, and an offline camera OCR scanner (Google ML Kit) to snap your TV or monitor and instantly check if an item is an upgrade.',
+      'faq.q4': 'Is Sanctuary Codex free and free of ads or telemetry?',
+      'faq.a4': 'It is 100% free, open source (MIT), with zero ads, no required accounts, and zero telemetry. Updates come directly from GitHub Releases.',
+      'meta.title': 'Sanctuary Codex — Diablo IV Builds, Loot Filter & OCR Scanner (Windows & Android)',
+      'meta.desc': 'Free open-source Diablo IV companion for Windows & Android. Live Tier Lists, interactive Skill Trees, 1-click Loot Filter generator, Paragon boards, War Plans, Boss Target Farming & offline OCR Scanner.',
     },
   };
 
@@ -291,13 +313,19 @@
     },
   };
 
-  let currentLang = localStorage.getItem('sc_site_lang') === 'en' ? 'en' : 'es';
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  let currentLang =
+    urlLang === 'en' || urlLang === 'es'
+      ? urlLang
+      : localStorage.getItem('sc_site_lang') === 'en'
+        ? 'en'
+        : 'es';
   let currentTab = 'tierlist';
   let releaseInfo = {
-    winVer: 'v1.0.56',
+    winVer: 'v1.1.1',
     winSize: '',
     winUrl: FALLBACK_URL,
-    apkVer: 'v1.0.51',
+    apkVer: 'v1.1.1',
     apkSize: '',
     apkUrl: FALLBACK_URL,
   };
@@ -313,6 +341,9 @@
     });
 
     const dict = I18N[currentLang];
+    if (dict['meta.title']) document.title = dict['meta.title'];
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && dict['meta.desc']) metaDesc.setAttribute('content', dict['meta.desc']);
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (dict[key]) el.textContent = dict[key];

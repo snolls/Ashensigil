@@ -1541,3 +1541,65 @@ a {
   .reveal-curtain img { transform: none; }
   .hero-seal, .hero-title { animation: none; }
 }
+
+
+/* ==================== FAQ SECTION (SEO + UX) ==================== */
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faq-item {
+  border: 1px solid rgba(212, 169, 98, 0.2);
+  background: linear-gradient(180deg, rgba(22, 16, 26, 0.78), rgba(12, 9, 16, 0.9));
+  border-radius: 8px;
+  padding: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-item[open] {
+  border-color: rgba(212, 169, 98, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 22px;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4e6cc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-family: 'Inter', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #d4a962;
+  transition: transform 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 22px 18px;
+  color: #c4bacb;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
