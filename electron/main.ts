@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs';
-import { app, BrowserWindow, globalShortcut, ipcMain, nativeImage, screen, session, shell } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, nativeImage, powerMonitor, screen, session, shell } from 'electron';
 import { DiskCache } from './cache';
 import { D4GameDatabase, GameLanguage } from './d4Resolver';
 import { MaxrollScraper, TIER_CATEGORIES, TierCategoryKey } from './scraper';
@@ -26,7 +26,8 @@ interface WindowBoundsState {
   isFullScreen?: boolean;
 }
 
-const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000; // Check GitHub Releases every 30 minutes
+const UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000; // Check GitHub Releases every 5 minutes
+const UPDATE_FOCUS_COOLDOWN_MS = 2 * 60 * 1000; // Re-check on window focus / resume if >=2 min since last check
 
 const DEFAULT_PREFS: AppPreferences = {
   language: 'eses',
@@ -486,6 +487,12 @@ function createWindow(): void {
   mainWindow.on('unmaximize', trackBounds);
   mainWindow.on('enter-full-screen', trackBounds);
   mainWindow.on('leave-full-screen', trackBounds);
+  mainWindow.on('focus', () => {
+    if (updater && !isInstallingUpdate) {
+      void updater.checkForUpdatesIfStale(UPDATE_FOCUS_COOLDOWN_MS);
+    }
+  });
+
   mainWindow.on('close', () => {
     saveWindowState(mainWindow, true);
   });
@@ -647,6 +654,7 @@ app.whenReady().then(() => {
         clearInterval(updateCheckTimer);
         updateCheckTimer = null;
       }
+      if (updater) updater.dispose();
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.removeAllListeners('close');
         mainWindow.hide();
@@ -660,13 +668,31 @@ app.whenReady().then(() => {
   createWindow();
   applyScannerHotkey(readCurrentPrefs());
 
-  // Check GitHub Releases automatically 4s after launch and periodically every 30 min
-  setTimeout(() => {
+  // Check GitHub Releases automatically once UI finishes loading, on focus/resume, and every 5 min
+  let initialUpdateTriggered = false;
+  const triggerInitialUpdateCheck = () => {
+    if (initialUpdateTriggered || isInstallingUpdate) return;
+    initialUpdateTriggered = true;
     void updater.checkForUpdates(false);
-  }, 4000);
+  };
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.once('did-finish-load', () => {
+      setTimeout(triggerInitialUpdateCheck, 1500);
+    });
+  }
+  setTimeout(triggerInitialUpdateCheck, 6000);
+
   updateCheckTimer = setInterval(() => {
-    void updater.checkForUpdates(false);
+    if (!isInstallingUpdate) {
+      void updater.checkForUpdates(false);
+    }
   }, UPDATE_CHECK_INTERVAL_MS);
+
+  powerMonitor.on('resume', () => {
+    if (!isInstallingUpdate) {
+      void updater.checkForUpdatesIfStale(UPDATE_FOCUS_COOLDOWN_MS);
+    }
+  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -684,6 +710,7 @@ app.on('before-quit', () => {
     clearInterval(updateCheckTimer);
     updateCheckTimer = null;
   }
+  if (updater) updater.dispose();
 });
 
 app.on('window-all-closed', () => {

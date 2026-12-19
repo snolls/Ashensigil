@@ -62,6 +62,10 @@ export class AppUpdaterManager {
   private onBeforeQuitInstall?: () => void;
   private state: AppUpdateState;
   private manualCheck = false;
+  private lastCheckStartedAt = 0;
+  private lastCheckCompletedAt = 0;
+  private retryTimer: NodeJS.Timeout | null = null;
+  private startupRetryScheduled = false;
 
   constructor(getWindow: () => BrowserWindow | null, cache?: DiskCache, onBeforeQuitInstall?: () => void) {
     this.getWindow = getWindow;
@@ -92,6 +96,10 @@ export class AppUpdaterManager {
     autoUpdater.autoRunAppAfterInstall = true;
     autoUpdater.allowPrerelease = false;
     autoUpdater.disableDifferentialDownload = false;
+    autoUpdater.requestHeaders = {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      Pragma: 'no-cache',
+    };
 
     autoUpdater.on('checking-for-update', () => {
       this.emit({
@@ -180,28 +188,65 @@ export class AppUpdaterManager {
     return this.state;
   }
 
+  dispose(): void {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
+  async checkForUpdatesIfStale(minAgeMs = 2 * 60 * 1000): Promise<AppUpdateState> {
+    if (this.lastCheckCompletedAt > 0 && Date.now() - this.lastCheckCompletedAt < minAgeMs) {
+      return this.state;
+    }
+    return this.checkForUpdates(false);
+  }
+
+  private scheduleTransientRetry(): void {
+    if (this.startupRetryScheduled || this.retryTimer) return;
+    this.startupRetryScheduled = true;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.checkForUpdates(false);
+    }, 30_000);
+  }
+
   async checkForUpdates(manual = false): Promise<AppUpdateState> {
     // Periodic background checks must never interrupt an ongoing check, active download, or ready-to-install update
-    if (
-      !manual &&
-      (this.state.status === 'checking' ||
-        this.state.status === 'downloading' ||
-        this.state.status === 'downloaded')
-    ) {
-      return this.state;
+    if (!manual) {
+      if (this.state.status === 'downloading' || this.state.status === 'downloaded') {
+        return this.state;
+      }
+      if (this.state.status === 'checking' && Date.now() - this.lastCheckStartedAt < 45_000) {
+        return this.state;
+      }
+    }
+
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
     }
 
     this.manualCheck = manual;
+    this.lastCheckStartedAt = Date.now();
 
     if (app.isPackaged) {
       try {
         await autoUpdater.checkForUpdates();
+        if (!manual && this.state.status === 'error') {
+          this.scheduleTransientRetry();
+        }
       } catch (err: any) {
         this.emit({
           status: 'error',
           error: err?.message || 'No se pudo comprobar actualizaciones en GitHub Releases',
           manual,
         });
+        if (!manual) {
+          this.scheduleTransientRetry();
+        }
+      } finally {
+        this.lastCheckCompletedAt = Date.now();
       }
       return this.state;
     }
@@ -247,6 +292,11 @@ export class AppUpdaterManager {
         error: err?.message || 'Sin conexión con GitHub Releases',
         manual,
       });
+      if (!manual) {
+        this.scheduleTransientRetry();
+      }
+    } finally {
+      this.lastCheckCompletedAt = Date.now();
     }
     return this.state;
   }

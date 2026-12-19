@@ -1,7 +1,5 @@
-## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.56
+## 🛠️ Novedades de Sanctuary Codex Desktop v1.0.57
 
-### 🎯 Filtro de Botín D4: soporte completo de armas y offhands
-- **Armas y offhands Únicos/Míticos incluidos**: corregida la detección del tipo de objeto (`Maza`, `Foco`, `Escudo`, `Bastón`, `Espada de dos manos`, `Tótem`, etc.) usando el tipo base oficial del juego para que ninguna arma u offhand falte al generar el filtro.
-
-### 🐛 Botón "Reportar bug" integrado
-- **Reporte directo en GitHub Issues**: nuevo botón **Reportar bug** en la barra superior que abre el formulario estructurado pre-rellenando automáticamente tu plataforma y versión de la aplicación.
+### 🔄 Detección automática de actualizaciones mejorada
+- **Comprobación más rápida y fiable**: la app busca nuevas versiones automáticamente al terminar de cargar, cada 5 minutos en segundo plano, y al volver a abrir/enfocar la ventana o reanudar el PC.
+- **Sin caché obsoleta y con reintento automático**: evita respuestas cacheadas al comprobar nuevas versiones y reintenta automáticamente si la red no estaba lista al arrancar.
