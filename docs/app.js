@@ -23,6 +23,7 @@
       'gallery.title': 'Cada detalle de tu build, sin abrir el navegador',
       'gallery.desc': 'Desplázate para recorrer las pantallas reales de Sanctuary Codex. Pulsa cualquier captura para inspeccionarla a resolución completa.',
       'gallery.prio': 'Aspectos & Stats',
+      'gallery.news': 'Noticias y Recursos',
       'hero.kicker': 'DIABLO IV · TEMPORADA ACTUAL · GRATUITO Y OPEN SOURCE',
       'hero.lead': 'El grimorio nativo que sustituye tus diez pestañas del navegador. Builds interactivas con árboles originales, tableros de Paragón, Planes de Guerra, Target Farming y escáner OCR en vivo para Windows, PS5 y Xbox.',
       'dl.winBtn': 'Descargar para Windows',
@@ -81,7 +82,7 @@
       'cta.releases': 'Historial de versiones',
       'cta.privacy': 'Política de Privacidad',
       'cta.license': 'Licencia MIT',
-      'footer.copy': 'Sanctuary Codex · Proyecto comunitario de código abierto bajo licencia MIT.',
+      'footer.copy': '© 2026 snolls — Sanctuary Codex. Todos los derechos reservados bajo licencia MIT.',
       'footer.legal': 'Diablo IV es una marca registrada de Blizzard Entertainment, Inc. Sanctuary Codex es una herramienta independiente de fans no afiliada ni respaldada por Blizzard Entertainment ni Maxroll.gg.',
     },
     en: {
@@ -100,6 +101,7 @@
       'gallery.title': 'Every detail of your build, without a browser',
       'gallery.desc': 'Scroll to glide through real Sanctuary Codex screens. Click any capture to inspect it at full resolution.',
       'gallery.prio': 'Aspects & Stats',
+      'gallery.news': 'News & Resources',
       'hero.kicker': 'DIABLO IV · CURRENT SEASON · FREE & OPEN SOURCE',
       'hero.lead': 'The native dark-fantasy companion that replaces ten browser tabs. Interactive builds with original skill trees, Paragon boards, War Plans, Boss Target Farming, and live offline OCR item scanning for Windows, PS5 & Xbox.',
       'dl.winBtn': 'Download for Windows',
@@ -158,7 +160,7 @@
       'cta.releases': 'Release History',
       'cta.privacy': 'Privacy Policy',
       'cta.license': 'MIT License',
-      'footer.copy': 'Sanctuary Codex · Open-source community project under the MIT License.',
+      'footer.copy': '© 2026 snolls — Sanctuary Codex. All rights reserved under the MIT License.',
       'footer.legal': 'Diablo IV is a registered trademark of Blizzard Entertainment, Inc. Sanctuary Codex is an independent fan tool not affiliated with or endorsed by Blizzard Entertainment or Maxroll.gg.',
     },
   };
@@ -532,9 +534,22 @@
         }
       }
     },
-    { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.01, rootMargin: '80px 0px 80px 0px' }
   );
-  document.querySelectorAll('.reveal-up, .reveal-curtain').forEach((el) => revealObserver.observe(el));
+  const revealNodes = [...document.querySelectorAll('.reveal-up, .reveal-curtain')];
+  revealNodes.forEach((el) => revealObserver.observe(el));
+
+  // Failsafe reveal check on scroll so no element can ever stay hidden
+  const checkRevealFallback = () => {
+    const vh = window.innerHeight;
+    for (const el of revealNodes) {
+      if (el.classList.contains('in-view')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < vh + 60 && r.bottom > -60) el.classList.add('in-view');
+    }
+  };
+  window.addEventListener('scroll', checkRevealFallback, { passive: true });
+  setTimeout(checkRevealFallback, 120);
 
   const countObserver = new IntersectionObserver(
     (entries) => {
