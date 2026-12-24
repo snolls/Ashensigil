@@ -56,9 +56,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         <div className="update-floating-header">
           <div className="update-floating-title">
             {state.status === 'downloading' ? (
-              <Loader2 size={16} className="spin" color="#f5c76b" />
+              <Loader2 size={16} className="spin icon-gold" />
             ) : (
-              <CheckCircle2 size={17} color="#4ade80" />
+              <CheckCircle2 size={17} className="icon-emerald" />
             )}
             <span>
               {state.status === 'downloading'
@@ -99,19 +99,28 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             <div className="update-progress-track">
               <div className="update-progress-fill complete" style={{ width: '100%' }} />
             </div>
-            <div className="update-floating-sub" style={{ color: '#d4cfe0' }}>
-              {tr(
-                lang,
-                'Descarga verificada sin cerrar la app. Se aplicará automáticamente en silencio cuando cierres Sanctuary Codex, o reinicia 2 s para estrenarla ya.',
-                'Download verified without closing the app. It will apply silently when you close Sanctuary Codex, or restart now (~2s).'
-              )}
+            <div className="update-floating-sub text-secondary">
+              {state.apkDownloadUrl
+                ? tr(
+                    lang,
+                    'APK descargado y verificado. Pulsa "Instalar APK" para aplicar la actualización.',
+                    'APK downloaded and verified. Tap "Install APK" to apply the update.'
+                  )
+                : tr(
+                    lang,
+                    'Descarga verificada sin cerrar la app. Se aplicará automáticamente en silencio cuando cierres Sanctuary Codex, o reinicia 2 s para estrenarla ya.',
+                    'Download verified without closing the app. It will apply silently when you close Sanctuary Codex, or restart now (~2s).'
+                  )}
             </div>
             <div className="update-floating-actions">
               <button className="btn" style={{ padding: '5px 10px', fontSize: 12 }} onClick={onDismiss}>
                 {tr(lang, 'Seguir usando la app', 'Keep using app')}
               </button>
               <button className="btn btn-gold" style={{ padding: '5px 11px', fontSize: 12 }} onClick={onInstall}>
-                <RefreshCw size={13} /> {tr(lang, 'Aplicar y reabrir (2 s)', 'Apply & reopen (2s)')}
+                <RefreshCw size={13} />{' '}
+                {state.apkDownloadUrl
+                  ? tr(lang, 'Instalar APK', 'Install APK')
+                  : tr(lang, 'Aplicar y reabrir (2 s)', 'Apply & reopen (2s)')}
               </button>
             </div>
           </>
@@ -124,11 +133,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     <div className="modal-backdrop" onClick={onDismiss}>
       <div className="modal-panel" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15.5 }}>
+          <div className="modal-title-row">
             {state.status === 'error' ? (
-              <AlertTriangle size={18} color="#fbbf24" />
+              <AlertTriangle size={18} className="icon-amber" />
             ) : (
-              <Sparkles size={18} color="#f5c76b" />
+              <Sparkles size={18} className="icon-gold" />
             )}
             <span>
               {state.status === 'available' &&
@@ -146,8 +155,22 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         <div className="modal-body">
           {state.status === 'available' && (
             <>
-              <div style={{ fontSize: 13, color: '#d4cfe0', lineHeight: 1.55 }}>
-                {lang === 'enus' ? (
+              <div className="modal-desc">
+                {state.apkDownloadUrl ? (
+                  lang === 'enus' ? (
+                    <>
+                      A new version of <strong>Sanctuary Codex</strong> is available (current:{' '}
+                      <code>v{state.currentVersion}</code> → new: <code>v{state.availableVersion}</code>).
+                      The updated APK will download and open the Android installer without losing your data.
+                    </>
+                  ) : (
+                    <>
+                      Hay una nueva versión de <strong>Sanctuary Codex</strong> disponible (actual:{' '}
+                      <code>v{state.currentVersion}</code> → nueva: <code>v{state.availableVersion}</code>).
+                      Se descargará el APK actualizado y se abrirá el instalador de Android para actualizar sin perder tus datos.
+                    </>
+                  )
+                ) : lang === 'enus' ? (
                   <>
                     A new version of <strong>Sanctuary Codex</strong> is available (current:{' '}
                     <code>v{state.currentVersion}</code> → new: <code>v{state.availableVersion}</code>).
@@ -164,7 +187,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
               {state.releaseNotes && (
                 <div className="update-notes-box">
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#f5c76b', marginBottom: 6 }}>
+                  <div className="text-gold" style={{ fontSize: 11.5, fontWeight: 700, marginBottom: 6 }}>
                     {tr(lang, `Novedades de v${state.availableVersion}`, `What's new in v${state.availableVersion}`)}
                   </div>
                   <div className="prose-block" style={{ fontSize: 12.5 }}>
@@ -196,7 +219,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
           {state.status === 'error' && (
             <>
-              <div style={{ fontSize: 13, color: '#fde68a', lineHeight: 1.5 }}>{state.error}</div>
+              <div className="text-amber" style={{ fontSize: 13, lineHeight: 1.5 }}>{state.error}</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                 <button className="btn" onClick={onDismiss}>
                   {tr(lang, 'Cerrar', 'Close')}

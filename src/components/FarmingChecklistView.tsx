@@ -58,12 +58,12 @@ function getCategoryMeta(lang: GameLanguage): Record<
   { label: string; color: string; icon: React.ReactNode }
 > {
   return {
-    gear: { label: tr(lang, 'Equipo / Único', 'Gear / Unique'), color: '#e0a94c', icon: <Shield size={13} /> },
-    boss: { label: tr(lang, 'Jefe de Guarida', 'Lair Boss'), color: '#f87171', icon: <Skull size={13} /> },
-    glyph: { label: tr(lang, 'Foso / Glifos', 'Pit / Glyphs'), color: '#c084fc', icon: <Hexagon size={13} /> },
-    crafting: { label: tr(lang, 'Templado / Maximización', 'Tempering / Masterworking'), color: '#fb923c', icon: <Hammer size={13} /> },
-    materials: { label: tr(lang, 'Materiales / Susurros', 'Materials / Whispers'), color: '#38bdf8', icon: <Package size={13} /> },
-    custom: { label: tr(lang, 'Personalizada', 'Custom'), color: '#a8a2b5', icon: <Sparkles size={13} /> },
+    gear: { label: tr(lang, 'Equipo / Único', 'Gear / Unique'), color: '#c6a15b', icon: <Shield size={13} /> },
+    boss: { label: tr(lang, 'Jefe de Guarida', 'Lair Boss'), color: '#cf5c5c', icon: <Skull size={13} /> },
+    glyph: { label: tr(lang, 'Foso / Glifos', 'Pit / Glyphs'), color: '#b584d6', icon: <Hexagon size={13} /> },
+    crafting: { label: tr(lang, 'Templado / Maximización', 'Tempering / Masterworking'), color: '#d98245', icon: <Hammer size={13} /> },
+    materials: { label: tr(lang, 'Materiales / Susurros', 'Materials / Whispers'), color: '#5b8fb9', icon: <Package size={13} /> },
+    custom: { label: tr(lang, 'Personalizada', 'Custom'), color: '#9f998f', icon: <Sparkles size={13} /> },
   };
 }
 
@@ -222,14 +222,14 @@ export const FarmingChecklistView: React.FC<FarmingChecklistViewProps> = ({
             </h1>
             <div className="tier-meta-row">
               <span className="tier-meta-item">
-                <ClipboardList size={13} color="#e0a94c" />
+                <ClipboardList size={13} className="icon-gold" />
                 <strong>{stats.pending}</strong> {tr(lang, 'pendientes', 'pending')}
               </span>
-              <span className="tier-meta-item" style={{ color: '#4ade80' }}>
+              <span className="tier-meta-item text-emerald">
                 <CheckCircle2 size={13} />
                 <strong>{stats.obtained}</strong> {tr(lang, 'obtenidos', 'obtained')}
               </span>
-              <span className="tier-meta-item" style={{ color: '#fbbf24' }}>
+              <span className="tier-meta-item text-amber">
                 <Crown size={13} />
                 <strong>{stats.maxed}</strong> {tr(lang, 'maxeados', 'maxed')}
               </span>
@@ -305,7 +305,7 @@ export const FarmingChecklistView: React.FC<FarmingChecklistViewProps> = ({
 
           <div className="tracked-builds-grid">
             {trackedBuildCards.map(({ key, meta, obtained, maxed, total }) => {
-              const color = CLASS_COLORS[meta.classSlug] || '#e0a94c';
+              const color = CLASS_COLORS[meta.classSlug] || 'var(--gold)';
               const maxP = total > 0 ? Math.round((maxed / total) * 100) : 0;
               const obtOnlyP = total > 0 ? Math.round(((obtained - maxed) / total) * 100) : 0;
               const isSelected = buildFilter === meta.slug;
@@ -324,10 +324,10 @@ export const FarmingChecklistView: React.FC<FarmingChecklistViewProps> = ({
                       <div className="tracked-build-sub">
                         <span>{meta.variantName || tr(lang, 'Variante', 'Variant')}</span>
                         <span>·</span>
-                        <span style={{ color: '#4ade80', fontWeight: 700 }}>
+                        <span className="text-emerald" style={{ fontWeight: 700 }}>
                           ✓ {obtained}/{total || '?'}
                         </span>
-                        <span style={{ color: '#fbbf24', fontWeight: 700 }}>
+                        <span className="text-amber" style={{ fontWeight: 700 }}>
                           ★ {maxed} max
                         </span>
                       </div>
@@ -532,7 +532,7 @@ export const FarmingChecklistView: React.FC<FarmingChecklistViewProps> = ({
 
           {uniqueBuildsInTasks.length > 0 && (
             <>
-              <span style={{ color: '#474258', margin: '0 4px' }}>|</span>
+              <span className="text-muted" style={{ margin: '0 4px' }}>|</span>
               <button
                 className={`class-chip ${buildFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setBuildFilter('all')}
@@ -555,8 +555,8 @@ export const FarmingChecklistView: React.FC<FarmingChecklistViewProps> = ({
 
       {filteredTasks.length === 0 ? (
         <div className="center-state">
-          <ClipboardList size={34} color="#e0a94c" />
-          <div style={{ fontSize: 15.5, fontWeight: 700, color: '#f3f1f6' }}>
+          <ClipboardList size={34} className="icon-gold" />
+          <div className="text-primary" style={{ fontSize: 15.5, fontWeight: 700 }}>
             {tracker.tasks.length === 0
               ? tr(lang, 'Tu Lista de Farmeo está vacía', 'Your Farming Checklist is empty')
               : tr(lang, 'No hay tareas que coincidan con este filtro', 'No tasks match this filter')}
@@ -621,16 +621,6 @@ const FarmTaskRow: React.FC<{
         <div className="farm-task-body">
           <div className="farm-task-title-line">
             <span className={`farm-task-title ${rarityClass}`}>{task.title}</span>
-            {task.status === 'obtained' && (
-              <span className="status-badge-inline obtained">
-                <Check size={11} /> {tr(lang, 'Obtenido', 'Obtained')}
-              </span>
-            )}
-            {task.status === 'maxed' && (
-              <span className="status-badge-inline maxed">
-                <Crown size={11} /> {tr(lang, 'Maxeado', 'Maxed')}
-              </span>
-            )}
             {task.slotName && <span className="farm-meta-chip">{task.slotName}</span>}
             <span className="farm-meta-chip" style={{ color: catMeta.color }}>
               {catMeta.label}

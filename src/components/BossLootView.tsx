@@ -116,8 +116,8 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
   if (!data && loading) {
     return (
       <div className="center-state">
-        <Loader2 size={32} className="spin" color="#e0a94c" />
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#f3f1f6' }}>
+        <Loader2 size={32} className="spin icon-gold" />
+        <div className="text-primary" style={{ fontSize: 15, fontWeight: 700 }}>
           {tr(
             lang,
             'Cargando tabla de Jefes y Target Farming desde Maxroll.gg...',
@@ -138,7 +138,7 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
   if (!data) {
     return (
       <div className="center-state">
-        <Skull size={30} color="#e0a94c" />
+        <Skull size={30} className="icon-gold" />
         <div style={{ fontSize: 15, fontWeight: 700 }}>
           {tr(lang, 'Sin datos de Jefes cargados todavía', 'No Boss Loot data loaded yet')}
         </div>
@@ -159,12 +159,12 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
             </h1>
             <div className="tier-meta-row">
               <span className="tier-meta-item">
-                <Skull size={13} color="#e0a94c" />
+                <Skull size={13} className="icon-gold" />
                 <strong>{data.bosses.filter((b) => b.category === 'lair_boss').length}</strong>{' '}
                 {tr(lang, 'Jefes de Guarida', 'Lair Bosses')}
               </span>
               <span className="tier-meta-item">
-                <Crosshair size={13} color="#e0a94c" />
+                <Crosshair size={13} className="icon-gold" />
                 <strong>{totalUniqueDrops}</strong> {tr(lang, 'objetos mostrados', 'items shown')}
               </span>
               {data.modifiedIso && (
@@ -253,7 +253,7 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                   {slug !== 'general' && (
                     <span
                       className="class-dot"
-                      style={{ backgroundColor: CLASS_COLORS[slug] || '#94a3b8' }}
+                      style={{ backgroundColor: CLASS_COLORS[slug] || 'var(--text-muted)' }}
                     />
                   )}
                   {label}
@@ -287,7 +287,7 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                 <div className="boss-section-header">
                   <div>
                     <div className="section-title" style={{ marginBottom: 4 }}>
-                      {boss.category === 'mythics' ? <Sparkles size={16} color="#c084fc" /> : <Skull size={16} />}
+                      {boss.category === 'mythics' ? <Sparkles size={16} className="icon-mythic" /> : <Skull size={16} />}
                       <span>{boss.name}</span>
                       <span className="meta-badge" style={{ fontSize: 11, fontWeight: 700 }}>
                         {categoryLabels[boss.category]}
@@ -301,12 +301,12 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                       )}
                       {boss.elementType && (
                         <span className="meta-badge">
-                          <Flame size={12} color="#fb923c" /> {boss.elementType}
+                          <Flame size={12} className="icon-amber" /> {boss.elementType}
                         </span>
                       )}
                       {boss.locationText && (
                         <span className="tier-meta-item">
-                          <MapPin size={12} color="#a8a2b5" /> {boss.locationText}
+                          <MapPin size={12} className="text-secondary" /> {boss.locationText}
                         </span>
                       )}
                     </div>
@@ -372,8 +372,8 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                               <img src={item.iconUrl} alt={item.name} className="gear-icon" loading="lazy" decoding="async" />
                             ) : (
                               <div
-                                className="gear-icon"
-                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#706980' }}
+                                className="gear-icon text-muted"
+                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                               >
                                 <Shield size={20} />
                               </div>
@@ -393,13 +393,13 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                                   className="loot-class-pill"
                                   style={{
                                     borderColor: CLASS_COLORS[item.classGroup] || 'rgba(255,255,255,0.12)',
-                                    color: CLASS_COLORS[item.classGroup] || '#a8a2b5',
+                                    color: CLASS_COLORS[item.classGroup] || 'var(--text-secondary)',
                                   }}
                                 >
                                   {classLabels[item.classGroup] || item.classGroup}
                                 </span>
                                 {item.enName && item.enName !== item.name && (
-                                  <span style={{ fontSize: 11, color: '#706980' }}>{item.enName}</span>
+                                  <span className="text-muted" style={{ fontSize: 11 }}>{item.enName}</span>
                                 )}
                               </div>
                             </div>
@@ -415,7 +415,7 @@ export const BossLootView: React.FC<BossLootViewProps> = ({
                     })}
                   </div>
                 ) : (
-                  <div style={{ fontSize: 12.5, color: '#706980' }}>
+                  <div className="text-muted" style={{ fontSize: 12.5 }}>
                     {tr(lang, 'Sin objetos únicos directos listados para este filtro.', 'No direct unique drops listed for this filter.')}
                   </div>
                 )}

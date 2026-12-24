@@ -1,4 +1,10 @@
-## 📱 Novedades de Sanctuary Codex Android v1.1.1
+## ✨ Novedades de Sanctuary Codex Android v1.2.0
 
-### 🐛 Mejora en el formulario de reporte de bugs
-- **Contador de caracteres en tiempo real**: los campos obligatorios (**Resumen breve** y **¿Qué ha ocurrido?**) muestran el mínimo necesario (`X / 4 mín.` y `X / 10 mín.`) en ámbar y pasan a verde al completarse.
+### 🎨 Rediseño visual "Sanctuary Editorial / Dark Obsidian Craft"
+- Interfaz obsidiana renovada con barra de estado y navegación nativas `#0b0b0c` y soporte **EdgeToEdge** sin solapamientos en Android 15+.
+- Barra de **Progresión** unificada y fija junto a las pestañas de sección dentro de cada build.
+
+### 📱 Pulido específico para móvil
+- Corrección de desbordamientos en el menú de Ajustes, badges (como `1 / 6` en la guía) y grids en pantallas estrechas.
+- Textos, guía interactiva, tableros y escáner OCR adaptados a móvil (ML Kit cámara/galería y gestos táctiles).
+- Corrección en el Árbol de Habilidades: los nodos modificadores/mejora muestran ahora **`1/1`** en lugar de `1/3`.

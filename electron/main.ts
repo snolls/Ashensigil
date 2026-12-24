@@ -404,7 +404,8 @@ function resolveAppIconPath(): string {
 }
 
 function createWindow(): void {
-  const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+  const devServerUrl =
+    process.env.VITE_DEV_SERVER_URL || (process.argv.includes('--dev') ? 'http://localhost:5173' : undefined);
   const distIndexUrl = `file://${path.join(__dirname, '..', 'dist', 'index.html').replace(/\\/g, '/')}`;
   const iconPath = resolveAppIconPath();
   const appIcon = nativeImage.createFromPath(iconPath);
@@ -418,8 +419,10 @@ function createWindow(): void {
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    backgroundColor: '#0c0b0e',
-    title: 'Sanctuary Codex — Diablo 4 Builds & Tierlists',
+    backgroundColor: '#0b0b0c',
+    title: app.isPackaged
+      ? 'Sanctuary Codex — Diablo 4 Builds & Tierlists'
+      : 'Sanctuary Codex [DEV] — Diablo 4 Builds & Tierlists',
     icon: appIcon.isEmpty() ? iconPath : appIcon,
     autoHideMenuBar: true,
     webPreferences: {
@@ -433,6 +436,18 @@ function createWindow(): void {
       navigateOnDragDrop: false,
     },
   });
+
+  if (!app.isPackaged) {
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if (input.type !== 'keyDown') return;
+      const isF12 = input.key === 'F12';
+      const isCtrlShiftI = (input.control || input.meta) && input.shift && input.key.toLowerCase() === 'i';
+      if (isF12 || isCtrlShiftI) {
+        event.preventDefault();
+        mainWindow?.webContents.toggleDevTools();
+      }
+    });
+  }
 
   // Block all popups, webviews and unexpected navigations inside the app window
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -490,7 +505,7 @@ function createWindow(): void {
   mainWindow.on('enter-full-screen', trackBounds);
   mainWindow.on('leave-full-screen', trackBounds);
   mainWindow.on('focus', () => {
-    if (updater && !isInstallingUpdate) {
+    if (app.isPackaged && updater && !isInstallingUpdate) {
       void updater.checkForUpdatesIfStale(UPDATE_FOCUS_COOLDOWN_MS);
     }
   });
@@ -685,9 +700,14 @@ function registerIpcHandlers(): void {
   });
 }
 
+// Isolate dev profile & taskbar identity so local dev never touches the installed production app
+if (!app.isPackaged) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'Sanctuary-Codex-Dev'));
+}
+
 // Bind Windows Taskbar icon & jump-list cleanly to the installed appId
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.snolls.sanctuarycodex');
+  app.setAppUserModelId(app.isPackaged ? 'com.snolls.sanctuarycodex' : 'com.snolls.sanctuarycodex.dev');
 }
 
 let isInstallingUpdate = false;
@@ -730,31 +750,33 @@ app.whenReady().then(() => {
   createWindow();
   applyScannerHotkey(readCurrentPrefs());
 
-  // Check GitHub Releases automatically once UI finishes loading, on focus/resume, and every 5 min
-  let initialUpdateTriggered = false;
-  const triggerInitialUpdateCheck = () => {
-    if (initialUpdateTriggered || isInstallingUpdate) return;
-    initialUpdateTriggered = true;
-    void updater.checkForUpdates(false);
-  };
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.once('did-finish-load', () => {
-      setTimeout(triggerInitialUpdateCheck, 1500);
+  // Check GitHub Releases automatically only in packaged production builds
+  if (app.isPackaged) {
+    let initialUpdateTriggered = false;
+    const triggerInitialUpdateCheck = () => {
+      if (initialUpdateTriggered || isInstallingUpdate) return;
+      initialUpdateTriggered = true;
+      void updater.checkForUpdates(false);
+    };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.once('did-finish-load', () => {
+        setTimeout(triggerInitialUpdateCheck, 1500);
+      });
+    }
+    setTimeout(triggerInitialUpdateCheck, 6000);
+
+    updateCheckTimer = setInterval(() => {
+      if (!isInstallingUpdate) {
+        void updater.checkForUpdates(false);
+      }
+    }, UPDATE_CHECK_INTERVAL_MS);
+
+    powerMonitor.on('resume', () => {
+      if (!isInstallingUpdate) {
+        void updater.checkForUpdatesIfStale(UPDATE_FOCUS_COOLDOWN_MS);
+      }
     });
   }
-  setTimeout(triggerInitialUpdateCheck, 6000);
-
-  updateCheckTimer = setInterval(() => {
-    if (!isInstallingUpdate) {
-      void updater.checkForUpdates(false);
-    }
-  }, UPDATE_CHECK_INTERVAL_MS);
-
-  powerMonitor.on('resume', () => {
-    if (!isInstallingUpdate) {
-      void updater.checkForUpdatesIfStale(UPDATE_FOCUS_COOLDOWN_MS);
-    }
-  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

@@ -8,6 +8,7 @@ interface InteractiveParagonBoardProps {
   boards: ResolvedParagonBoard[];
   title?: string;
   selectorsBar?: React.ReactNode;
+  fullscreenSelectorsBar?: React.ReactNode;
   lang?: GameLanguage;
 }
 
@@ -22,12 +23,12 @@ const TILE_PX = 64; // Native Maxroll Paragon tile size (21 * 64 = 1344px per bo
 
 function getKindLabels(lang: GameLanguage): Record<ResolvedParagonBoardCell['kind'], { label: string; color: string }> {
   return {
-    start: { label: tr(lang, 'Nodo Inicial', 'Start Node'), color: '#f5c76b' },
+    start: { label: tr(lang, 'Nodo Inicial', 'Start Node'), color: '#dfc084' },
     normal: { label: tr(lang, 'Nodo Normal', 'Normal Node'), color: '#d6d0e4' },
     magic: { label: tr(lang, 'Nodo Mágico', 'Magic Node'), color: '#60a5fa' },
-    rare: { label: tr(lang, 'Nodo Raro', 'Rare Node'), color: '#facc15' },
-    legendary: { label: tr(lang, 'Nodo Legendario', 'Legendary Node'), color: '#fb923c' },
-    socket: { label: tr(lang, 'Engarce de Glifo', 'Glyph Socket'), color: '#c084fc' },
+    rare: { label: tr(lang, 'Nodo Raro', 'Rare Node'), color: '#d4b455' },
+    legendary: { label: tr(lang, 'Nodo Legendario', 'Legendary Node'), color: '#d98245' },
+    socket: { label: tr(lang, 'Engarce de Glifo', 'Glyph Socket'), color: '#b584d6' },
     gate: { label: tr(lang, 'Portal de Tablero', 'Board Attachment Gate'), color: '#f8fafc' },
   };
 }
@@ -104,7 +105,7 @@ const ParagonBoardsScene: React.FC<{
                   y1={e.y1}
                   x2={e.x2}
                   y2={e.y2}
-                  stroke="#dc2626"
+                  stroke="#b83232"
                   strokeWidth={9}
                   strokeLinecap="round"
                   opacity={0.9}
@@ -164,9 +165,13 @@ export const InteractiveParagonBoard: React.FC<InteractiveParagonBoardProps> = (
   boards,
   title,
   selectorsBar,
+  fullscreenSelectorsBar,
   lang = 'eses',
 }) => {
   const kindLabels = useMemo(() => getKindLabels(lang), [lang]);
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 768);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 0.25 });
@@ -435,7 +440,7 @@ export const InteractiveParagonBoard: React.FC<InteractiveParagonBoardProps> = (
 
   const boardShell = (
     <div className={`interactive-board-shell ${isFullscreen ? 'is-fullscreen' : ''}`}>
-      {selectorsBar}
+      {isFullscreen ? (fullscreenSelectorsBar ?? selectorsBar) : selectorsBar}
       <div className="interactive-toolbar">
         <div className="interactive-focus-pills">
           {isFullscreen && (
@@ -486,13 +491,16 @@ export const InteractiveParagonBoard: React.FC<InteractiveParagonBoardProps> = (
             onClick={toggleFullscreen}
             title={
               isFullscreen
-                ? tr(lang, 'Salir de pantalla completa (Esc)', 'Exit fullscreen (Esc)')
+                ? isTouchDevice
+                  ? tr(lang, 'Salir de pantalla completa', 'Exit fullscreen')
+                  : tr(lang, 'Salir de pantalla completa (Esc)', 'Exit fullscreen (Esc)')
                 : tr(lang, 'Ver a pantalla completa', 'View fullscreen')
             }
           >
             {isFullscreen ? (
               <>
-                <Minimize2 size={13} /> {tr(lang, 'Salir (Esc)', 'Exit (Esc)')}
+                <Minimize2 size={13} />{' '}
+                {isTouchDevice ? tr(lang, 'Salir', 'Exit') : tr(lang, 'Salir (Esc)', 'Exit (Esc)')}
               </>
             ) : (
               <>
@@ -548,12 +556,22 @@ export const InteractiveParagonBoard: React.FC<InteractiveParagonBoardProps> = (
         )}
 
         <div className="canvas-hint">
-          {tr(
-            lang,
-            'Arrastra para mover · Rueda del ratón para zoom · Pasa el cursor sobre cualquier nodo',
-            'Drag to pan · Scroll to zoom · Hover any node for details'
+          {isTouchDevice ? (
+            tr(
+              lang,
+              'Arrastra para mover · Pellizca para zoom · Toca un nodo para ver su descripción',
+              'Drag to pan · Pinch to zoom · Tap any node for details'
+            )
+          ) : (
+            <>
+              {tr(
+                lang,
+                'Arrastra para mover · Rueda del ratón para zoom · Pasa el cursor sobre cualquier nodo',
+                'Drag to pan · Scroll to zoom · Hover any node for details'
+              )}
+              {isFullscreen ? tr(lang, ' · Pulsa Esc para salir', ' · Press Esc to exit') : ''}
+            </>
           )}
-          {isFullscreen ? tr(lang, ' · Pulsa Esc para salir', ' · Press Esc to exit') : ''}
         </div>
       </div>
     </div>

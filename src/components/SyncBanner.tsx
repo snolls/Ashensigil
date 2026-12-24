@@ -67,9 +67,9 @@ export const SyncToast: React.FC<{
     <div className={`sync-toast ${isError ? 'error' : ''}`}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         {isError ? (
-          <AlertTriangle size={17} color="#fcd34d" style={{ marginTop: 1, flexShrink: 0 }} />
+          <AlertTriangle size={17} className="icon-amber" style={{ marginTop: 1, flexShrink: 0 }} />
         ) : (
-          <CheckCircle2 size={17} color="#4ade80" style={{ marginTop: 1, flexShrink: 0 }} />
+          <CheckCircle2 size={17} className="icon-emerald" style={{ marginTop: 1, flexShrink: 0 }} />
         )}
         <div>
           <div className="toast-title">{message}</div>

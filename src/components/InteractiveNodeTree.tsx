@@ -10,6 +10,7 @@ interface InteractiveNodeTreeProps {
   defaultAllocatedOnly?: boolean;
   title?: string;
   selectorsBar?: React.ReactNode;
+  fullscreenSelectorsBar?: React.ReactNode;
   selectorsBarFullscreenOnly?: boolean;
   lang?: GameLanguage;
 }
@@ -30,10 +31,10 @@ const BLIZZ_OFFSET_Y = 2558.42;
 
 function getKindMeta(lang: GameLanguage): Record<ResolvedTreeGraphNode['kind'], { label: string; color: string }> {
   return {
-    root: { label: tr(lang, 'Núcleo', 'Cluster'), color: '#f5c76b' },
-    active: { label: tr(lang, 'Habilidad Activa', 'Active Skill'), color: '#fb923c' },
-    upgrade: { label: tr(lang, 'Mejora / Modificador', 'Upgrade / Modifier'), color: '#e0a94c' },
-    passive: { label: tr(lang, 'Habilidad Pasiva', 'Passive Skill'), color: '#60a5fa' },
+    root: { label: tr(lang, 'Núcleo', 'Cluster'), color: '#dfc084' },
+    active: { label: tr(lang, 'Habilidad Activa', 'Active Skill'), color: '#d98245' },
+    upgrade: { label: tr(lang, 'Mejora / Modificador', 'Upgrade / Modifier'), color: '#c6a15b' },
+    passive: { label: tr(lang, 'Habilidad Pasiva', 'Passive Skill'), color: '#5b8fb9' },
   };
 }
 
@@ -47,6 +48,15 @@ const CLASS_BG_URLS: Record<string, string> = {
   spiritborn: 'https://assets-ng.maxroll.gg/d4-tools/static/media/bg-spiritborn.e5cc383f.webp',
   warlock: 'https://assets-ng.maxroll.gg/d4-tools/static/media/bg-warlock.58c6a647.webp',
 };
+
+function resolveNodeMaxRanks(
+  kind: ResolvedTreeGraphNode['kind'],
+  ranks: number,
+  maxRanks?: number
+): number | undefined {
+  if (kind === 'upgrade') return Math.max(1, ranks);
+  return maxRanks;
+}
 
 function getTreeNodeClass(node: ResolvedTreeGraphNode, theme: 'skill' | 'mercenary' | 'warplan'): string {
   const isActive = node.ranks > 0;
@@ -166,7 +176,7 @@ const TreeGraphScene: React.FC<{
             key={idx}
             d={e.pathD}
             fill="none"
-            stroke={e.active ? '#b91c1c' : '#3a3448'}
+            stroke={e.active ? '#9e2a2b' : '#3a3448'}
             strokeWidth={e.isSpine ? (e.active ? 14 : 6) : e.active ? 9 : 4}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -180,7 +190,7 @@ const TreeGraphScene: React.FC<{
               key={`glow-${idx}`}
               d={e.pathD}
               fill="none"
-              stroke={e.isSpine ? '#f87171' : '#ef4444'}
+              stroke={e.isSpine ? '#d96b6b' : '#c94a4a'}
               strokeWidth={e.isSpine ? 5 : 3}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -238,11 +248,14 @@ const TreeGraphScene: React.FC<{
               <div className="d4orig-root-label">{node.name}</div>
             )}
 
-            {!isJoint && node.ranks > 0 && node.kind !== 'root' && (
-              <div className="d4orig-tree-rank">
-                {node.maxRanks ? `${node.ranks}/${node.maxRanks}` : `${node.ranks}`}
-              </div>
-            )}
+            {!isJoint && node.ranks > 0 && node.kind !== 'root' && (() => {
+              const effMax = resolveNodeMaxRanks(node.kind, node.ranks, node.maxRanks);
+              return (
+                <div className="d4orig-tree-rank">
+                  {effMax ? `${node.ranks}/${effMax}` : `${node.ranks}`}
+                </div>
+              );
+            })()}
 
             {!isJoint && isActive && theme !== 'skill' && node.name && (
               <div className="d4orig-tree-label">
@@ -262,10 +275,14 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
   defaultAllocatedOnly = false,
   title,
   selectorsBar,
+  fullscreenSelectorsBar,
   selectorsBarFullscreenOnly = false,
   lang = 'eses',
 }) => {
   const kindMeta = useMemo(() => getKindMeta(lang), [lang]);
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 768);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [allocatedOnly, setAllocatedOnly] = useState(defaultAllocatedOnly);
   const [showLevelingPath, setShowLevelingPath] = useState(false);
@@ -642,7 +659,7 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
 
   const boardShell = (
     <div className={`interactive-board-shell ${isFullscreen ? 'is-fullscreen' : ''}`}>
-      {selectorsBar && (!selectorsBarFullscreenOnly || isFullscreen) ? selectorsBar : null}
+      {isFullscreen ? (fullscreenSelectorsBar ?? selectorsBar) : (selectorsBar && !selectorsBarFullscreenOnly ? selectorsBar : null)}
       <div className="interactive-toolbar">
         <div className="interactive-focus-pills">
           {isFullscreen && (
@@ -711,13 +728,16 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
             onClick={toggleFullscreen}
             title={
               isFullscreen
-                ? tr(lang, 'Salir de pantalla completa (Esc)', 'Exit fullscreen (Esc)')
+                ? isTouchDevice
+                  ? tr(lang, 'Salir de pantalla completa', 'Exit fullscreen')
+                  : tr(lang, 'Salir de pantalla completa (Esc)', 'Exit fullscreen (Esc)')
                 : tr(lang, 'Ver a pantalla completa', 'View fullscreen')
             }
           >
             {isFullscreen ? (
               <>
-                <Minimize2 size={13} /> {tr(lang, 'Salir (Esc)', 'Exit (Esc)')}
+                <Minimize2 size={13} />{' '}
+                {isTouchDevice ? tr(lang, 'Salir', 'Exit') : tr(lang, 'Salir (Esc)', 'Exit (Esc)')}
               </>
             ) : (
               <>
@@ -758,12 +778,22 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
         </div>
 
         <div className="canvas-hint">
-          {tr(
-            lang,
-            'Arrastra para mover · Rueda para zoom · Pasa el cursor sobre cualquier nodo para ver su descripción',
-            'Drag to pan · Scroll to zoom · Hover any node to view its description'
+          {isTouchDevice ? (
+            tr(
+              lang,
+              'Arrastra para mover · Pellizca para zoom · Toca un nodo para ver su descripción',
+              'Drag to pan · Pinch to zoom · Tap any node for details'
+            )
+          ) : (
+            <>
+              {tr(
+                lang,
+                'Arrastra para mover · Rueda para zoom · Pasa el cursor sobre cualquier nodo para ver su descripción',
+                'Drag to pan · Scroll to zoom · Hover any node to view its description'
+              )}
+              {isFullscreen ? tr(lang, ' · Pulsa Esc para salir', ' · Press Esc to exit') : ''}
+            </>
           )}
-          {isFullscreen ? tr(lang, ' · Pulsa Esc para salir', ' · Press Esc to exit') : ''}
         </div>
       </div>
 
@@ -793,7 +823,10 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
                 <span className="lp-name">{st.name}</span>
                 <span className="lp-rank">
                   {st.startRank === st.endRank ? `${st.endRank}` : `${st.startRank}→${st.endRank}`}
-                  {st.maxRanks ? `/${st.maxRanks}` : ''}
+                  {(() => {
+                    const effMax = resolveNodeMaxRanks(st.kind, st.endRank, st.maxRanks);
+                    return effMax ? `/${effMax}` : '';
+                  })()}
                 </span>
               </button>
             ))}
@@ -825,12 +858,19 @@ export const InteractiveNodeTree: React.FC<InteractiveNodeTreeProps> = ({
                 </div>
                 <div className="d4-tt-title">
                   {activeTooltip.node.name}
-                  {activeTooltip.node.ranks > 0 && activeTooltip.node.kind !== 'root' && (
-                    <span className="rank-badge">
-                      {activeTooltip.node.ranks}
-                      {activeTooltip.node.maxRanks ? `/${activeTooltip.node.maxRanks}` : ''}
-                    </span>
-                  )}
+                  {activeTooltip.node.ranks > 0 && activeTooltip.node.kind !== 'root' && (() => {
+                    const effMax = resolveNodeMaxRanks(
+                      activeTooltip.node.kind,
+                      activeTooltip.node.ranks,
+                      activeTooltip.node.maxRanks
+                    );
+                    return (
+                      <span className="rank-badge">
+                        {activeTooltip.node.ranks}
+                        {effMax ? `/${effMax}` : ''}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

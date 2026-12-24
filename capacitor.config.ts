@@ -4,18 +4,18 @@ const config: CapacitorConfig = {
   appId: 'com.snolls.sanctuarycodex',
   appName: 'Sanctuary Codex',
   webDir: 'dist',
-  backgroundColor: '#0a090d',
+  backgroundColor: '#0b0b0c',
   plugins: {
     CapacitorHttp: {
       enabled: true,
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#0e0c14',
+      backgroundColor: '#0b0b0c',
     },
   },
   android: {
-    backgroundColor: '#0a090d',
+    backgroundColor: '#0b0b0c',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,

@@ -115,6 +115,26 @@ export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
     descEn:
       'Click "Report bug" in the top bar to submit bugs or ideas directly inside the app — no GitHub account needed.',
   },
+  {
+    version: '1.2.0',
+    icon: 'guide',
+    titleEs: 'Rediseño Obsidian Craft y Progresión fija',
+    titleEn: 'Obsidian Craft Redesign & Sticky Progression',
+    descEs:
+      'Nueva interfaz más limpia con paleta obsidiana, animaciones sutiles, menú de Ajustes en la esquina superior derecha y una única barra fija de Progresión junto a las secciones de cada build.',
+    descEn:
+      'Cleaner obsidian interface with subtle animations, a top-right Settings menu, and a single unified sticky Progression + section bar inside every build.',
+  },
+  {
+    version: '1.2.0',
+    icon: 'farm',
+    titleEs: 'Corrección 1/1 en Árbol de Habilidades y pulido móvil',
+    titleEn: 'Skill Tree 1/1 Fix & Mobile Polish',
+    descEs:
+      'Los nodos modificadores/mejora muestran ahora 1/1 en vez de 1/3, se han corregido desbordamientos en móvil y el modo Android adapta textos, gestos táctiles y márgenes EdgeToEdge.',
+    descEn:
+      'Skill modifier/upgrade nodes now show 1/1 instead of 1/3, mobile overflows are fixed, and Android now uses native touch/camera copy with clean EdgeToEdge margins.',
+  },
 ];
 
 export function compareSemverSimple(a: string, b: string): number {
@@ -142,6 +162,7 @@ interface InteractiveGuideModalProps {
   whatsNewItems?: WhatsNewItem[];
   lang: GameLanguage;
   currentHotkey: string;
+  isMobile?: boolean;
   initialStep?: number;
   onClose: () => void;
   onSwitchToFullGuide?: () => void;
@@ -157,6 +178,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
   whatsNewItems = [],
   lang,
   currentHotkey,
+  isMobile = false,
   initialStep = 0,
   onClose,
   onSwitchToFullGuide,
@@ -195,27 +217,30 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
   const renderWhatsNewIcon = (icon: WhatsNewItem['icon']) => {
     switch (icon) {
       case 'scanner':
-        return <Camera size={16} color="#fde047" />;
+        return <Camera size={16} className="icon-gold" />;
       case 'swords':
-        return <Swords size={16} color="#4ade80" />;
+        return <Swords size={16} className="icon-emerald" />;
       case 'mouse':
-        return <Keyboard size={16} color="#38bdf8" />;
+        return <Keyboard size={16} className="icon-steel" />;
       case 'farm':
-        return <ClipboardList size={16} color="#fb923c" />;
+        return <ClipboardList size={16} className="icon-amber" />;
       default:
-        return <Sparkles size={16} color="#f5c76b" />;
+        return <Sparkles size={16} className="icon-gold" />;
     }
   };
 
   if (mode === 'whats_new') {
-    const itemsToShow = whatsNewItems.length > 0 ? whatsNewItems : WHATS_NEW_ITEMS;
+    const rawItems = whatsNewItems.length > 0 ? whatsNewItems : WHATS_NEW_ITEMS;
+    const itemsToShow = isMobile
+      ? rawItems.filter((item) => item.icon !== 'mouse' && item.actionKind !== 'hotkey')
+      : rawItems;
     return (
       <div className="modal-backdrop" onClick={onClose}>
         <div className="modal-panel guide-modal" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 800, fontSize: 16 }}>
-              <Sparkles size={18} color="#fde047" />
-              <span>
+            <div className="modal-title-row guide-modal-title-row">
+              <Sparkles size={18} className="icon-gold" style={{ flexShrink: 0 }} />
+              <span className="guide-modal-title-text">
                 {tr(
                   lang,
                   `Novedades de Sanctuary Codex v${currentVersion}`,
@@ -223,7 +248,12 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                 )}
               </span>
             </div>
-            <button className="btn btn-ghost" style={{ padding: 4 }} onClick={onClose} aria-label={tr(lang, 'Cerrar', 'Close')}>
+            <button
+              className="btn btn-ghost"
+              style={{ padding: 4, flexShrink: 0 }}
+              onClick={onClose}
+              aria-label={tr(lang, 'Cerrar', 'Close')}
+            >
               <X size={16} />
             </button>
           </div>
@@ -249,7 +279,31 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                       </strong>
                     </div>
                     <div className="scanner-step-detail">
-                      {tr(lang, item.descEs, item.descEn)}
+                      {isMobile && item.icon === 'scanner'
+                        ? tr(
+                            lang,
+                            'Haz una foto al objeto en tu TV/monitor o súbela desde Galería (ML Kit OCR 100% local en tu móvil) para ver al instante si quedártelo, qué cambiar en el Ocultista, Templados, Aspecto y calidad real de rolls.',
+                            'Take a photo of an item on your TV/monitor or pick from Gallery (100% local ML Kit OCR) for an instant keep/enchant/salvage verdict, step-by-step NPC craft plan, and roll quality.'
+                          )
+                        : isMobile && item.icon === 'swords'
+                          ? tr(
+                              lang,
+                              'Fotografía ambos recuadros juntos en una sola foto o usa "Comparar con Equipado" para hacer una 2.ª foto cara a cara y ver cuál tiene mejor potencial real tras craftear.',
+                              'Capture both tooltips in a single photo or tap "Compare Equipped" for a 2nd photo to compare true crafted potential head-to-head.'
+                            )
+                          : isMobile && item.icon === 'guide' && item.version === '1.0.29'
+                            ? tr(
+                                lang,
+                                'Accede en cualquier momento desde el icono de Ajustes (arriba a la derecha) → "Guía interactiva" para consultar demos de todos los módulos.',
+                                'Open Settings (top-right icon) → "Interactive guide" anytime for demos of every module.'
+                              )
+                            : isMobile && item.icon === 'guide' && item.version === '1.1.0'
+                              ? tr(
+                                  lang,
+                                  'Abre el icono de Ajustes (arriba a la derecha) → "Reportar bug / sugerencia" para enviar errores o ideas sin salir de la app ni necesitar cuenta de GitHub.',
+                                  'Open Settings (top-right icon) → "Report bug / suggestion" to submit bugs or ideas directly inside the app — no GitHub account needed.'
+                                )
+                              : tr(lang, item.descEs, item.descEn)}
                     </div>
                     {(item.guideStep !== undefined || item.actionKind) && (
                       <div className="scanner-step-extra" style={{ marginTop: 7 }}>
@@ -414,14 +468,21 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel guide-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 800, fontSize: 16 }}>
-            <BookOpen size={18} color="#f5c76b" />
-            <span>{tr(lang, 'Guía Interactiva de Sanctuary Codex', 'Sanctuary Codex Interactive Guide')}</span>
-            <span className="meta-badge gold" style={{ fontSize: 11 }}>
+          <div className="modal-title-row guide-modal-title-row">
+            <BookOpen size={18} className="icon-gold" style={{ flexShrink: 0 }} />
+            <span className="guide-modal-title-text">
+              {tr(lang, 'Guía Interactiva de Sanctuary Codex', 'Sanctuary Codex Interactive Guide')}
+            </span>
+            <span className="meta-badge gold guide-step-counter">
               {step + 1} / {chapters.length}
             </span>
           </div>
-          <button className="btn btn-ghost" style={{ padding: 4 }} onClick={onClose} aria-label={tr(lang, 'Cerrar', 'Close')}>
+          <button
+            className="btn btn-ghost"
+            style={{ padding: 4, flexShrink: 0 }}
+            onClick={onClose}
+            aria-label={tr(lang, 'Cerrar', 'Close')}
+          >
             <X size={16} />
           </button>
         </div>
@@ -458,7 +519,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <div className="guide-cards-grid">
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Sparkles size={14} color="#fde047" /> {tr(lang, 'Filtra en segundos', 'Filter in seconds')}
+                    <Sparkles size={14} className="icon-gold" /> {tr(lang, 'Filtra en segundos', 'Filter in seconds')}
                   </div>
                   <p>
                     {tr(
@@ -470,7 +531,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                 </div>
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Trophy size={14} color="#fb923c" /> {tr(lang, 'Abre varias builds a la vez', 'Open multiple builds at once')}
+                    <Trophy size={14} className="icon-amber" /> {tr(lang, 'Abre varias builds a la vez', 'Open multiple builds at once')}
                   </div>
                   <p>
                     {tr(
@@ -511,26 +572,38 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <div className="guide-cards-grid">
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Hexagon size={14} color="#f5c76b" /> {tr(lang, 'Tableros 1:1 interactivos', 'Interactive 1:1 Boards')}
+                    <Hexagon size={14} className="icon-gold" /> {tr(lang, 'Tableros 1:1 interactivos', 'Interactive 1:1 Boards')}
                   </div>
                   <p>
-                    {tr(
-                      lang,
-                      'Árbol de Habilidades, Paragón, Mercenarios y Planes de Guerra usan los tableros originales. Arrastra para mover, usa la rueda para zoom y pasa el ratón por cualquier nodo para leer su descripción completa.',
-                      'Skill Tree, Paragon, Mercenaries, and War Plans use original boards. Drag to pan, scroll to zoom, and hover any node for full descriptions.'
-                    )}
+                    {isMobile
+                      ? tr(
+                          lang,
+                          'Árbol de Habilidades, Paragón, Mercenarios y Planes de Guerra usan los tableros originales. Arrastra con un dedo para mover, pellizca con dos dedos para zoom y toca cualquier nodo para leer su descripción completa.',
+                          'Skill Tree, Paragon, Mercenaries, and War Plans use original boards. Drag with one finger to pan, pinch with two fingers to zoom, and tap any node for full descriptions.'
+                        )
+                      : tr(
+                          lang,
+                          'Árbol de Habilidades, Paragón, Mercenarios y Planes de Guerra usan los tableros originales. Arrastra para mover, usa la rueda para zoom y pasa el ratón por cualquier nodo para leer su descripción completa.',
+                          'Skill Tree, Paragon, Mercenaries, and War Plans use original boards. Drag to pan, scroll to zoom, and hover any node for full descriptions.'
+                        )}
                   </p>
                 </div>
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Flame size={14} color="#fb923c" /> {tr(lang, 'Pantalla completa y filtros', 'Fullscreen & Filters')}
+                    <Flame size={14} className="icon-amber" /> {tr(lang, 'Pantalla completa y filtros', 'Fullscreen & Filters')}
                   </div>
                   <p>
-                    {tr(
-                      lang,
-                      'Pulsa "Pantalla completa" en cualquier tablero para inspeccionarlo cómodamente (pulsa Esc para salir) o activa "Ver solo asignados" para centrarte en los puntos activos.',
-                      'Click "Fullscreen" on any board (press Esc to exit) or toggle "Assigned only" to focus on active nodes.'
-                    )}
+                    {isMobile
+                      ? tr(
+                          lang,
+                          'Pulsa "Pantalla completa" en cualquier tablero para inspeccionarlo cómodamente (pulsa Atrás o Salir para volver) o activa "Ver solo asignados" para centrarte en los puntos activos.',
+                          'Tap "Fullscreen" on any board (press Back or Exit to return) or toggle "Assigned only" to focus on active nodes.'
+                        )
+                      : tr(
+                          lang,
+                          'Pulsa "Pantalla completa" en cualquier tablero para inspeccionarlo cómodamente (pulsa Esc para salir) o activa "Ver solo asignados" para centrarte en los puntos activos.',
+                          'Click "Fullscreen" on any board (press Esc to exit) or toggle "Assigned only" to focus on active nodes.'
+                        )}
                   </p>
                 </div>
               </div>
@@ -575,11 +648,17 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                 </div>
                 <div className="guide-demo-caption">
                   {demoGearState === 'pending' &&
-                    tr(
-                      lang,
-                      'Estado: Pendiente — Haz clic en "Obtenido" o "Maxeado" arriba para probar cómo se resalta la tarjeta.',
-                      'Status: Pending — Click "Obtained" or "Maxed" above to preview the highlight.'
-                    )}
+                    (isMobile
+                      ? tr(
+                          lang,
+                          'Estado: Pendiente — Toca "Obtenido" o "Maxeado" arriba para probar cómo se resalta la tarjeta.',
+                          'Status: Pending — Tap "Obtained" or "Maxed" above to preview the highlight.'
+                        )
+                      : tr(
+                          lang,
+                          'Estado: Pendiente — Haz clic en "Obtenido" o "Maxeado" arriba para probar cómo se resalta la tarjeta.',
+                          'Status: Pending — Click "Obtained" or "Maxed" above to preview the highlight.'
+                        ))}
                   {demoGearState === 'obtained' &&
                     tr(
                       lang,
@@ -597,12 +676,12 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
 
               <div className="guide-mini-card">
                 <div className="guide-mini-title">
-                  <Hammer size={14} color="#fb923c" /> {tr(lang, 'Indicadores clave del equipo', 'Key Gear Indicators')}
+                  <Hammer size={14} className="icon-amber" /> {tr(lang, 'Indicadores clave del equipo', 'Key Gear Indicators')}
                 </div>
                 <div className="guide-inline-legend">
-                  <span><strong style={{ color: '#fb923c' }}>↑ Naranja</strong> = {tr(lang, 'Prioridad al Maximizar en Herrero', 'Masterworking priority')}</span>
-                  <span><strong style={{ color: '#38bdf8' }}>⚒ Azul</strong> = {tr(lang, 'Afijo Templado', 'Tempered affix')}</span>
-                  <span><strong style={{ color: '#fde047' }}>★ Dorado</strong> = {tr(lang, 'Afijo Superior (GA)', 'Greater Affix (GA)')}</span>
+                  <span><strong className="text-amber">↑ Naranja</strong> = {tr(lang, 'Prioridad al Maximizar en Herrero', 'Masterworking priority')}</span>
+                  <span><strong className="text-steel">⚒ Azul</strong> = {tr(lang, 'Afijo Templado', 'Tempered affix')}</span>
+                  <span><strong className="text-gold">★ Dorado</strong> = {tr(lang, 'Afijo Superior (GA)', 'Greater Affix (GA)')}</span>
                 </div>
               </div>
             </div>
@@ -612,60 +691,114 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
           {step === 3 && (
             <div className="guide-content-stack">
               <p className="guide-lead">
-                {tr(
-                  lang,
-                  'El Analizador captura la pantalla bajo demanda de forma 100% local y segura (sin tocar Diablo IV) y te dice al instante si te conviene quedarte el objeto, qué reencantar o si mejora al que llevas equipado.',
-                  'The Item Scanner captures a single on-demand frame 100% locally (zero game interaction) and instantly tells you whether to keep, enchant, salvage, or swap an item.'
-                )}
+                {isMobile
+                  ? tr(
+                      lang,
+                      'El Analizador lee tus fotos con cámara o galería de forma 100% local con ML Kit OCR (sin subir imágenes ni tocar el juego) y te dice al instante si te conviene quedarte el objeto, qué reencantar o si mejora al que llevas equipado.',
+                      'The Item Scanner analyzes camera or gallery photos 100% locally with ML Kit OCR (no uploads or game interaction) and instantly tells you whether to keep, enchant, salvage, or swap an item.'
+                    )
+                  : tr(
+                      lang,
+                      'El Analizador captura la pantalla bajo demanda de forma 100% local y segura (sin tocar Diablo IV) y te dice al instante si te conviene quedarte el objeto, qué reencantar o si mejora al que llevas equipado.',
+                      'The Item Scanner captures a single on-demand frame 100% locally (zero game interaction) and instantly tells you whether to keep, enchant, salvage, or swap an item.'
+                    )}
               </p>
 
               <div className="guide-steps-3">
-                <div className="guide-step-pill-box">
-                  <span className="guide-step-num">1</span>
-                  <div>
-                    <strong>{tr(lang, 'Elige tu tecla o botón del ratón', 'Pick your key or mouse button')}</strong>
-                    <p>
-                      {tr(
-                        lang,
-                        `Atajo actual: ${hotkeyLabel}. Puedes usar cualquier tecla, combinación o botón del ratón (Rueda, Lateral 4/5, Alt+Clic).`,
-                        `Current binding: ${hotkeyLabel}. Works with any key, combo, or mouse button (Middle, Mouse 4/5, Alt+Click).`
-                      )}
-                    </p>
-                  </div>
-                </div>
-                <div className="guide-step-pill-box">
-                  <span className="guide-step-num">2</span>
-                  <div>
-                    <strong>{tr(lang, 'Pasa el ratón en Diablo IV y pulsa', 'Hover in Diablo IV & press')}</strong>
-                    <p>
-                      {tr(
-                        lang,
-                        'Si abres tu Bolsa con el comparador (Equipado + Nuevo al lado), escanea AMBOS a la vez y te dice cuál tiene mejor potencial tras craftear.',
-                        'Hovering a bag item with Compare Mode open scans BOTH tooltips at once and tells you which has higher crafted potential.'
-                      )}
-                    </p>
-                  </div>
-                </div>
-                <div className="guide-step-pill-box">
-                  <span className="guide-step-num">3</span>
-                  <div>
-                    <strong>{tr(lang, 'Sigue el Plan paso a paso', 'Follow the Step-by-Step Plan')}</strong>
-                    <p>
-                      {tr(
-                        lang,
-                        'Te indica exactamente qué hacer en Ocultista (Reencantar / Aspecto), Herrero (Templado / Calidad) y Joyero, teniendo en cuenta Calidad 25.',
-                        'Shows exact actions at the Occultist, Blacksmith, and Jeweler while adjusting roll % for Quality 25.'
-                      )}
-                    </p>
-                  </div>
-                </div>
+                {isMobile ? (
+                  <>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">1</span>
+                      <div>
+                        <strong>{tr(lang, 'Foto a la TV o Galería', 'Photo of TV or Gallery')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            'Abre una build -> Analizar Objeto y pulsa "Foto a la TV" o "Galería".',
+                            'Open a build -> Scan Item and tap "Photo of TV" or "Gallery".'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">2</span>
+                      <div>
+                        <strong>{tr(lang, 'Equipado vs Bolsa', 'Equipped vs Bag')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            'Fotografía ambos recuadros juntos o usa "Comparar con Equipado" para una 2.ª foto cara a cara.',
+                            'Capture both tooltips together or use "Compare Equipped" for a 2nd head-to-head photo.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">3</span>
+                      <div>
+                        <strong>{tr(lang, 'Sigue el Plan paso a paso', 'Follow the Step-by-Step Plan')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            'Te indica qué hacer en Ocultista, Herrero y Joyero, teniendo en cuenta Calidad 25.',
+                            'Shows exact actions at the Occultist, Blacksmith, and Jeweler, accounting for Quality 25.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">1</span>
+                      <div>
+                        <strong>{tr(lang, 'Elige tu tecla o botón del ratón', 'Pick your key or mouse button')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            `Atajo actual: ${hotkeyLabel}. Puedes usar cualquier tecla, combinación o botón del ratón (Rueda, Lateral 4/5, Alt+Clic).`,
+                            `Current binding: ${hotkeyLabel}. Works with any key, combo, or mouse button (Middle, Mouse 4/5, Alt+Click).`
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">2</span>
+                      <div>
+                        <strong>{tr(lang, 'Pasa el ratón en Diablo IV y pulsa', 'Hover in Diablo IV & press')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            'Si abres tu Bolsa con el comparador (Equipado + Nuevo al lado), escanea AMBOS a la vez y te dice cuál tiene mejor potencial tras craftear.',
+                            'Hovering a bag item with Compare Mode open scans BOTH tooltips at once and tells you which has higher crafted potential.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="guide-step-pill-box">
+                      <span className="guide-step-num">3</span>
+                      <div>
+                        <strong>{tr(lang, 'Sigue el Plan paso a paso', 'Follow the Step-by-Step Plan')}</strong>
+                        <p>
+                          {tr(
+                            lang,
+                            'Te indica exactamente qué hacer en Ocultista (Reencantar / Aspecto), Herrero (Templado / Calidad) y Joyero, teniendo en cuenta Calidad 25.',
+                            'Shows exact actions at the Occultist, Blacksmith, and Jeweler while adjusting roll % for Quality 25.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Interactive Tag Meaning Explorer */}
               <div className="guide-mini-card">
                 <div className="guide-mini-title">
-                  <Wand2 size={14} color="#f5c76b" />{' '}
-                  {tr(lang, 'Haz clic en cada etiqueta para ver qué significa:', 'Click any badge to see what it means:')}
+                  <Wand2 size={14} className="icon-gold" />{' '}
+                  {isMobile
+                    ? tr(lang, 'Toca cada etiqueta para ver qué significa:', 'Tap any badge to see what it means:')
+                    : tr(lang, 'Haz clic en cada etiqueta para ver qué significa:', 'Click any badge to see what it means:')}
                 </div>
                 <div className="guide-demo-tags-row">
                   {(Object.keys(tagExplanations) as DemoTagKey[]).map((key) => {
@@ -686,29 +819,37 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               </div>
 
               <div className="guide-tip-strip">
-                <Swords size={14} color="#fde047" />
+                <Swords size={14} className="icon-gold" />
                 <span>
-                  {tr(
-                    lang,
-                    'Consejo: usa Diablo IV en "Ventana sin bordes". Con 1 solo monitor usa el botón "Capturar en 3s". Si un objeto tiene scroll ("Desplazar hacia abajo"), suelta Shift para verlo completo.',
-                    'Tip: run Diablo IV in Windowed Fullscreen. On a single monitor use "Capture in 3s". If a tooltip scrolls, release Shift to capture it cleanly.'
-                  )}
+                  {isMobile
+                    ? tr(
+                        lang,
+                        'Consejo: enfoca el recuadro con nitidez evitando reflejos y usa "Ajustar recorte" con el dedo si sale fondo extra.',
+                        'Tip: frame the tooltip sharply avoiding screen glare and use "Adjust crop" with your finger if extra background appears.'
+                      )
+                    : tr(
+                        lang,
+                        'Consejo: usa Diablo IV en "Ventana sin bordes". Con 1 solo monitor usa el botón "Capturar en 3s". Si un objeto tiene scroll ("Desplazar hacia abajo"), suelta Shift para verlo completo.',
+                        'Tip: run Diablo IV in Windowed Fullscreen. On a single monitor use "Capture in 3s". If a tooltip scrolls, release Shift to capture it cleanly.'
+                      )}
                 </span>
               </div>
 
-              <div className="guide-action-bar">
-                <button
-                  type="button"
-                  className="btn btn-gold"
-                  onClick={() => {
-                    onClose();
-                    actions.onOpenHotkeyModal();
-                  }}
-                >
-                  <Keyboard size={14} />{' '}
-                  {tr(lang, 'Configurar tecla o botón del ratón ahora', 'Configure key or mouse button now')}
-                </button>
-              </div>
+              {!isMobile && (
+                <div className="guide-action-bar">
+                  <button
+                    type="button"
+                    className="btn btn-gold"
+                    onClick={() => {
+                      onClose();
+                      actions.onOpenHotkeyModal();
+                    }}
+                  >
+                    <Keyboard size={14} />{' '}
+                    {tr(lang, 'Configurar tecla o botón del ratón ahora', 'Configure key or mouse button now')}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -726,7 +867,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <div className="guide-cards-grid">
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Skull size={14} color="#f87171" /> {tr(lang, 'Jefes y Target Farming', 'Bosses & Target Farming')}
+                    <Skull size={14} className="icon-crimson" /> {tr(lang, 'Jefes y Target Farming', 'Bosses & Target Farming')}
                   </div>
                   <p>
                     {tr(
@@ -738,7 +879,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                 </div>
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <ClipboardList size={14} color="#4ade80" /> {tr(lang, 'Lista de Farmeo en 1 clic', '1-Click Farming Checklist')}
+                    <ClipboardList size={14} className="icon-emerald" /> {tr(lang, 'Lista de Farmeo en 1 clic', '1-Click Farming Checklist')}
                   </div>
                   <p>
                     {tr(
@@ -789,7 +930,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <div className="guide-cards-grid">
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <Globe size={14} color="#38bdf8" /> {tr(lang, 'Selector ES / EN arriba', 'ES / EN Switcher')}
+                    <Globe size={14} className="icon-steel" /> {tr(lang, 'Selector ES / EN arriba', 'ES / EN Switcher')}
                   </div>
                   <p>
                     {tr(
@@ -801,26 +942,38 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
                 </div>
                 <div className="guide-mini-card">
                   <div className="guide-mini-title">
-                    <CheckCircle2 size={14} color="#4ade80" /> {tr(lang, 'Siempre actualizada', 'Always Up to Date')}
+                    <CheckCircle2 size={14} className="icon-emerald" /> {tr(lang, 'Siempre actualizada', 'Always Up to Date')}
                   </div>
                   <p>
-                    {tr(
-                      lang,
-                      'Las builds se actualizan automáticamente desde Maxroll (con "Auto-sync pestañas: ON") y la app busca nuevas versiones periódicamente sin cerrar tu pantalla ni borrar tus accesos directos.',
-                      'Builds auto-sync from Maxroll and the app checks for updates in the background without losing your open screen.'
-                    )}
+                    {isMobile
+                      ? tr(
+                          lang,
+                          'Las builds se actualizan desde Maxroll y desde el botón de Ajustes (icono superior derecho) puedes configurar Auto-sync, reportar bugs y buscar actualizaciones APK.',
+                          'Builds update from Maxroll and from the Settings button (top-right icon) you can configure Auto-sync, report bugs, and check for APK updates.'
+                        )
+                      : tr(
+                          lang,
+                          'Las builds se actualizan automáticamente desde Maxroll (con "Auto-sync pestañas: ON") y la app busca nuevas versiones periódicamente sin cerrar tu pantalla ni borrar tus accesos directos.',
+                          'Builds auto-sync from Maxroll and the app checks for updates in the background without losing your open screen.'
+                        )}
                   </p>
                 </div>
               </div>
 
               <div className="guide-tip-strip">
-                <BookOpen size={14} color="#f5c76b" />
+                <BookOpen size={14} className="icon-gold" />
                 <span>
-                  {tr(
-                    lang,
-                    'Puedes volver a abrir esta guía cuando quieras pulsando el botón "? Guía" en la barra superior.',
-                    'You can reopen this guide anytime by clicking the "? Guide" button in the top bar.'
-                  )}
+                  {isMobile
+                    ? tr(
+                        lang,
+                        'Puedes volver a abrir esta guía cuando quieras desde el botón de Ajustes (icono superior derecho).',
+                        'You can reopen this guide anytime from the Settings button (top-right icon).'
+                      )
+                    : tr(
+                        lang,
+                        'Puedes volver a abrir esta guía cuando quieras pulsando el botón "? Guía" en la barra superior.',
+                        'You can reopen this guide anytime by clicking the "? Guide" button in the top bar.'
+                      )}
                 </span>
               </div>
             </div>

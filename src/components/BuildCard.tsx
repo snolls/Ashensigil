@@ -4,14 +4,14 @@ import { GameLanguage, TierBuildItem } from '../types/maxroll';
 import { getClassLabel, tr } from '../i18n/ui';
 
 export const CLASS_COLORS: Record<string, string> = {
-  barbarian: '#ef4444',
-  sorcerer: '#38bdf8',
-  necromancer: '#2dd4bf',
-  rogue: '#a855f7',
-  druid: '#f59e0b',
-  spiritborn: '#4ade80',
-  paladin: '#facc15',
-  warlock: '#f43f5e',
+  barbarian: '#d15252',
+  sorcerer: '#58a6d8',
+  necromancer: '#48b2a0',
+  rogue: '#9d72d4',
+  druid: '#d4943e',
+  spiritborn: '#58b377',
+  paladin: '#d6b656',
+  warlock: '#cf5c78',
 };
 
 interface BuildCardProps {
@@ -83,7 +83,7 @@ export const BuildCard: React.FC<BuildCardProps> = React.memo(({
           onSelect(item);
         }
       }}
-      style={{ borderLeft: `3px solid ${accent}` }}
+      style={{ '--class-accent': accent } as React.CSSProperties}
     >
       <div className="build-icon-wrap">
         {item.iconUrl ? (

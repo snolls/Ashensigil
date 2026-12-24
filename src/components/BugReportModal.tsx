@@ -150,8 +150,8 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15.5 }}>
-            {kind === 'bug' ? <Bug size={18} color="#f87171" /> : <Lightbulb size={18} color="#f5c76b" />}
+          <div className="modal-title-row">
+            {kind === 'bug' ? <Bug size={18} className="icon-crimson" /> : <Lightbulb size={18} className="icon-gold" />}
             <span>
               {kind === 'bug'
                 ? tr(lang, 'Reportar un error', 'Report a bug')
@@ -173,15 +173,15 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
         <div className="modal-body">
           {result?.ok ? (
             <div className="bug-report-success">
-              <CheckCircle2 size={38} color="#4ade80" />
-              <div style={{ fontSize: 15.5, fontWeight: 800, color: '#f4f0ff' }}>
+              <CheckCircle2 size={38} className="icon-emerald" />
+              <div className="text-primary" style={{ fontSize: 15.5, fontWeight: 800 }}>
                 {tr(
                   lang,
                   `¡Gracias! Reporte publicado en GitHub${result.issueNumber ? ` (#${result.issueNumber})` : ''}`,
                   `Thanks! Report published on GitHub${result.issueNumber ? ` (#${result.issueNumber})` : ''}`
                 )}
               </div>
-              <div style={{ fontSize: 12.5, color: '#b5afc4', lineHeight: 1.5 }}>
+              <div className="text-secondary" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
                 {tr(
                   lang,
                   'Tu incidencia ya aparece registrada en el repositorio oficial para revisarla cuanto antes.',
@@ -376,7 +376,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
 
               {result && !result.ok && (
                 <div className="bug-report-error">
-                  <AlertTriangle size={15} color="#fbbf24" style={{ flexShrink: 0, marginTop: 1 }} />
+                  <AlertTriangle size={15} className="icon-amber" style={{ flexShrink: 0, marginTop: 1 }} />
                   <div style={{ flex: 1 }}>
                     <div>
                       {result.notConfigured
@@ -401,7 +401,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
               )}
 
               <div className="bug-report-footer">
-                <span style={{ fontSize: 11, color: '#8e889e' }}>
+                <span className="text-muted" style={{ fontSize: 11 }}>
                   {tr(
                     lang,
                     'Se publica directamente en GitHub Issues sin necesidad de cuenta.',

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw, X, Radio, Trash2, Skull, Newspaper, Download, ClipboardList, Camera, Keyboard, Sparkles, AlertTriangle, HelpCircle, Bug } from 'lucide-react';
+import { RefreshCw, X, Radio, Trash2, Skull, Newspaper, Download, ClipboardList, Camera, Keyboard, Sparkles, AlertTriangle, HelpCircle, Bug, SlidersHorizontal } from 'lucide-react';
 import appLogo from './assets/logo.png';
+import { CLASS_COLORS } from './components/BuildCard';
 import {
   AppPreferences,
   AppUpdateState,
@@ -186,6 +187,28 @@ export const App: React.FC = () => {
   const [scannerSettingsOpen, setScannerSettingsOpen] = useState(false);
   const [recordingTopHotkey, setRecordingTopHotkey] = useState(false);
   const [topHotkeyHint, setTopHotkeyHint] = useState<string | null>(null);
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
+  const settingsMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!settingsMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
+        setSettingsMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSettingsMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [settingsMenuOpen]);
 
   useEffect(() => {
     saveFarmingTrackerState(farmingTracker);
@@ -743,6 +766,11 @@ export const App: React.FC = () => {
   // Handle Android hardware Back button (returns from open Build to Tier Lists cleanly)
   useEffect(() => {
     const onAndroidBack = (e: Event) => {
+      if (settingsMenuOpen) {
+        setSettingsMenuOpen(false);
+        e.preventDefault();
+        return;
+      }
       if (guideOpen) {
         setGuideOpen(false);
         e.preventDefault();
@@ -760,7 +788,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('sc:android-back', onAndroidBack);
     return () => window.removeEventListener('sc:android-back', onAndroidBack);
-  }, [activeTab.kind, guideOpen, scannerSettingsOpen]);
+  }, [activeTab.kind, guideOpen, scannerSettingsOpen, settingsMenuOpen]);
 
   const handleAnalyzeItemImage = useCallback(
     async (
@@ -1022,6 +1050,18 @@ export const App: React.FC = () => {
 
   const lang = prefs.language;
 
+  const viewKey =
+    activeTab.kind === 'tier'
+      ? `tier-${activeTab.category}`
+      : activeTab.kind === 'build'
+        ? `build-${activeTab.tabId}`
+        : activeTab.kind;
+
+  const captureHotkeyLabel =
+    scannerStatus?.hotkeyEnabled === false
+      ? 'OFF'
+      : formatAcceleratorLabel(scannerStatus?.hotkey || prefs.scannerHotkey || 'F8', lang);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -1034,157 +1074,245 @@ export const App: React.FC = () => {
             <div className="brand-subtitle">
               {tr(
                 lang,
-                'Diablo 4 Builds, Tierlists & Target Farming · Mirror vivo de Maxroll.gg',
-                'Diablo 4 Builds, Tierlists & Target Farming · Live Maxroll.gg Mirror'
+                'Diablo IV · Mirror vivo de Maxroll',
+                'Diablo IV · Live Maxroll Mirror'
               )}
             </div>
           </div>
         </div>
 
         <div className="topbar-controls">
-          <SyncStatusPill
-            syncing={syncing}
-            lastCheckedAt={lastCheckedAt}
-            offlineError={offlineError}
-            lang={lang}
-          />
-
-          <button
-            className="toggle-chip"
-            onClick={() => {
-              setGuideMode('full');
-              setGuideInitialStep(0);
-              setGuideOpen(true);
-            }}
-            title={tr(
-              lang,
-              'Abrir la guía interactiva paso a paso de Sanctuary Codex',
-              'Open the Sanctuary Codex interactive walkthrough guide'
-            )}
-          >
-            <HelpCircle size={13} color="#f5c76b" />
-            <span>{tr(lang, 'Guía', 'Guide')}</span>
-          </button>
-
-          <button
-            className="toggle-chip"
-            onClick={() => setBugReportOpen(true)}
-            title={tr(
-              lang,
-              'Reportar un error o sugerencia desde la app',
-              'Report a bug or suggestion from inside the app'
-            )}
-          >
-            <Bug size={13} color="#f87171" />
-            <span>{tr(lang, 'Reportar bug', 'Report bug')}</span>
-          </button>
-
-          {!scannerStatus?.cameraMode && (
-            <button
-              className={`toggle-chip ${scannerStatus?.hotkeyEnabled !== false ? 'active' : ''}`}
-              onClick={() => {
-                setRecordingTopHotkey(false);
-                setTopHotkeyHint(null);
-                setScannerSettingsOpen(true);
-              }}
-              title={tr(
-                lang,
-                'Configurar la tecla de captura de objetos de Diablo IV',
-                'Configure Diablo IV item capture hotkey'
-              )}
-            >
-              <Camera size={13} className={scannerCapturing ? 'spin' : ''} />
-              <span>
-                {tr(lang, 'Captura:', 'Scan:')}{' '}
-                <strong>
-                  {scannerStatus?.hotkeyEnabled === false
-                    ? 'OFF'
-                    : formatAcceleratorLabel(scannerStatus?.hotkey || prefs.scannerHotkey || 'F8', lang)}
-                </strong>
-              </span>
-            </button>
-          )}
-
-          <button
-            className={`toggle-chip ${prefs.autoCheckOnTabChange ? 'active' : ''}`}
-            onClick={handleToggleAutoCheck}
-            title={tr(
-              lang,
-              'Revisa automáticamente si hay cambios en Maxroll cada vez que cambias de pestaña',
-              'Automatically check Maxroll for updates whenever you switch tabs'
-            )}
-          >
-            <Radio size={13} />
-            <span>
-              {tr(lang, 'Auto-sync pestañas:', 'Auto-sync tabs:')} {prefs.autoCheckOnTabChange ? 'ON' : 'OFF'}
-            </span>
-          </button>
-
-          <div
-            className="lang-switch"
-            title={tr(
-              lang,
-              'Idioma de interfaz, objetos, aspectos y habilidades de Diablo 4',
-              'UI, items, aspects, and skills language for Diablo 4'
-            )}
-          >
-            <button
-              className={prefs.language === 'eses' ? 'active' : ''}
-              onClick={() => handleChangeLanguage('eses')}
-            >
-              ES
-            </button>
-            <button
-              className={prefs.language === 'enus' ? 'active' : ''}
-              onClick={() => handleChangeLanguage('enus')}
-            >
-              EN
-            </button>
+          <div className="topbar-group">
+            <SyncStatusPill
+              syncing={syncing}
+              lastCheckedAt={lastCheckedAt}
+              offlineError={offlineError}
+              lang={lang}
+            />
           </div>
 
-          <button className="btn btn-gold" onClick={handleManualRefresh} disabled={syncing}>
-            <RefreshCw size={14} className={syncing ? 'spin' : ''} />
-            {tr(lang, 'Actualizar', 'Refresh')}
-          </button>
+          {!scannerStatus?.cameraMode && (
+            <div className="topbar-group topbar-hide-mobile">
+              <button
+                className={`toggle-chip ${scannerStatus?.hotkeyEnabled !== false ? 'active' : ''}`}
+                onClick={() => {
+                  setRecordingTopHotkey(false);
+                  setTopHotkeyHint(null);
+                  setScannerSettingsOpen(true);
+                }}
+                title={tr(
+                  lang,
+                  'Configurar la tecla de captura de objetos de Diablo IV',
+                  'Configure Diablo IV item capture hotkey'
+                )}
+              >
+                <Camera size={13} className={scannerCapturing ? 'spin' : ''} />
+                <strong>{captureHotkeyLabel}</strong>
+              </button>
+            </div>
+          )}
 
-          <button
-            className={`btn ${
-              updateState.status === 'available' ||
-              updateState.status === 'downloaded' ||
-              updateState.status === 'downloading'
-                ? 'btn-gold'
-                : 'btn-ghost'
-            }`}
-            onClick={handleCheckForUpdates}
-            disabled={updateState.status === 'checking'}
-            title={tr(
-              lang,
-              'Comprobar o ver progreso de actualización en GitHub Releases',
-              'Check or view update progress on GitHub Releases'
+          <div className="topbar-group">
+            <div
+              className="lang-switch"
+              title={tr(
+                lang,
+                'Idioma de interfaz, objetos, aspectos y habilidades de Diablo 4',
+                'UI, items, aspects, and skills language for Diablo 4'
+              )}
+            >
+              <button
+                className={prefs.language === 'eses' ? 'active' : ''}
+                onClick={() => handleChangeLanguage('eses')}
+              >
+                ES
+              </button>
+              <button
+                className={prefs.language === 'enus' ? 'active' : ''}
+                onClick={() => handleChangeLanguage('enus')}
+              >
+                EN
+              </button>
+            </div>
+
+            <button className="btn btn-gold" onClick={handleManualRefresh} disabled={syncing}>
+              <RefreshCw size={14} className={syncing ? 'spin' : ''} />
+              {tr(lang, 'Actualizar', 'Refresh')}
+            </button>
+
+            {(updateState.status === 'available' ||
+              updateState.status === 'downloading' ||
+              updateState.status === 'downloaded') && (
+              <button
+                className="btn btn-gold"
+                onClick={handleCheckForUpdates}
+                title={tr(
+                  lang,
+                  'Comprobar o ver progreso de actualización en GitHub Releases',
+                  'Check or view update progress on GitHub Releases'
+                )}
+              >
+                <Download size={13} />
+                <span>
+                  {updateState.status === 'downloading'
+                    ? `${tr(lang, 'Actualizando', 'Updating')} ${updateState.progress ?? 0}%`
+                    : updateState.status === 'downloaded'
+                      ? `✓ v${updateState.availableVersion} ${tr(lang, 'lista', 'ready')}`
+                      : `v${updateState.availableVersion}`}
+                </span>
+              </button>
             )}
-          >
-            <Download size={13} />
-            <span>
-              {updateState.status === 'checking'
-                ? tr(lang, 'Buscando...', 'Checking...')
-                : updateState.status === 'downloading'
-                  ? `${tr(lang, 'Actualizando', 'Updating')} ${updateState.progress ?? 0}%`
-                  : updateState.status === 'downloaded'
-                    ? `✓ v${updateState.availableVersion} ${tr(lang, 'lista', 'ready')}`
-                    : updateState.status === 'available'
-                      ? `v${updateState.availableVersion}`
-                      : `v${updateState.currentVersion}`}
-            </span>
-          </button>
+          </div>
 
-          <button
-            className="btn btn-ghost"
-            onClick={handleClearCache}
-            disabled={syncing}
-            title={tr(lang, 'Vaciar caché local y volver a descargar', 'Clear local cache and re-download')}
-          >
-            <Trash2 size={14} />
-          </button>
+          <div className="topbar-sep" aria-hidden="true" />
+
+          <div className="topbar-group">
+            <button
+              type="button"
+              className="icon-btn topbar-hide-mobile"
+              onClick={() => {
+                setGuideMode('full');
+                setGuideInitialStep(0);
+                setGuideOpen(true);
+              }}
+              title={tr(lang, 'Guía interactiva', 'Interactive guide')}
+              aria-label={tr(lang, 'Guía interactiva', 'Interactive guide')}
+            >
+              <HelpCircle size={15} />
+            </button>
+
+            <button
+              type="button"
+              className="icon-btn topbar-hide-mobile"
+              onClick={() => setBugReportOpen(true)}
+              title={tr(lang, 'Reportar bug', 'Report bug')}
+              aria-label={tr(lang, 'Reportar bug', 'Report bug')}
+            >
+              <Bug size={15} />
+            </button>
+
+            <div className="topbar-popover-wrap" ref={settingsMenuRef}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-expanded={settingsMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setSettingsMenuOpen((v) => !v)}
+                title={tr(lang, 'Ajustes y utilidades', 'Settings & utilities')}
+                aria-label={tr(lang, 'Ajustes y utilidades', 'Settings & utilities')}
+              >
+                <SlidersHorizontal size={15} />
+              </button>
+
+              {settingsMenuOpen && (
+                <div className="topbar-popover" role="menu">
+                  <button
+                    type="button"
+                    className="popover-item"
+                    role="menuitem"
+                    onClick={() => {
+                      void handleToggleAutoCheck();
+                    }}
+                  >
+                    <Radio size={14} className={prefs.autoCheckOnTabChange ? 'icon-gold' : 'text-muted'} />
+                    <span>{tr(lang, 'Auto-sync pestañas', 'Auto-sync tabs')}</span>
+                    <span className={`popover-toggle-pill ${prefs.autoCheckOnTabChange ? 'is-on' : ''}`}>
+                      {prefs.autoCheckOnTabChange ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  {!scannerStatus?.cameraMode && (
+                    <button
+                      type="button"
+                      className="popover-item"
+                      role="menuitem"
+                      onClick={() => {
+                        setSettingsMenuOpen(false);
+                        setRecordingTopHotkey(false);
+                        setTopHotkeyHint(null);
+                        setScannerSettingsOpen(true);
+                      }}
+                    >
+                      <Camera size={14} className="text-secondary" />
+                      <span>{tr(lang, 'Configurar atajo de captura', 'Configure capture hotkey')}</span>
+                      <span className="popover-item-meta">{captureHotkeyLabel}</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="popover-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setSettingsMenuOpen(false);
+                      void handleCheckForUpdates();
+                    }}
+                    disabled={updateState.status === 'checking'}
+                  >
+                    <Download size={14} className="text-secondary" />
+                    <span>{tr(lang, 'Buscar actualizaciones', 'Check for updates')}</span>
+                    <span className="popover-item-meta">
+                      {updateState.status === 'checking'
+                        ? tr(lang, 'Buscando...', 'Checking...')
+                        : updateState.status === 'downloading'
+                          ? `${updateState.progress ?? 0}%`
+                          : updateState.status === 'downloaded'
+                            ? `v${updateState.availableVersion} ✓`
+                            : updateState.status === 'available'
+                              ? `v${updateState.availableVersion}`
+                              : `v${updateState.currentVersion}`}
+                    </span>
+                  </button>
+
+                  <div className="popover-sep" role="separator" />
+
+                  <button
+                    type="button"
+                    className="popover-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setSettingsMenuOpen(false);
+                      setGuideMode('full');
+                      setGuideInitialStep(0);
+                      setGuideOpen(true);
+                    }}
+                  >
+                    <HelpCircle size={14} className="icon-gold" />
+                    <span>{tr(lang, 'Guía interactiva', 'Interactive guide')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="popover-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setSettingsMenuOpen(false);
+                      setBugReportOpen(true);
+                    }}
+                  >
+                    <Bug size={14} className="icon-crimson" />
+                    <span>{tr(lang, 'Reportar bug / sugerencia', 'Report bug / suggestion')}</span>
+                  </button>
+
+                  <div className="popover-sep" role="separator" />
+
+                  <button
+                    type="button"
+                    className="popover-item text-crimson"
+                    role="menuitem"
+                    disabled={syncing}
+                    onClick={() => {
+                      setSettingsMenuOpen(false);
+                      void handleClearCache();
+                    }}
+                  >
+                    <Trash2 size={14} />
+                    <span>{tr(lang, 'Vaciar caché local', 'Clear local cache')}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
@@ -1251,6 +1379,10 @@ export const App: React.FC = () => {
               }}
               title={tabLabel}
             >
+              <span
+                className="build-tab-dot"
+                style={{ backgroundColor: CLASS_COLORS[tab.classSlug] || '#8b8680' }}
+              />
               <span className="build-tab-name">{tabLabel}</span>
               <button
                 className="tab-close"
@@ -1276,6 +1408,7 @@ export const App: React.FC = () => {
           />
         )}
 
+        <div className="view-enter" key={viewKey}>
         {activeTab.kind === 'tier' && activeCategoryMeta && (
           <TierListView
             key={`${activeTab.category}-${tabVisitSeq}`}
@@ -1355,6 +1488,7 @@ export const App: React.FC = () => {
             onToggleScannerHotkeyEnabled={handleToggleScannerHotkeyEnabled}
           />
         )}
+        </div>
         </div>
       </main>
 
@@ -1446,8 +1580,8 @@ export const App: React.FC = () => {
         >
           <div className="modal-panel" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15.5 }}>
-                <Keyboard size={18} color="#f5c76b" />
+              <div className="modal-title-row">
+                <Keyboard size={18} className="icon-gold" />
                 <span>{tr(lang, 'Configurar tecla de captura', 'Configure Capture Hotkey')}</span>
               </div>
               <button
@@ -1465,7 +1599,7 @@ export const App: React.FC = () => {
             </div>
 
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ fontSize: 13, color: '#d4cfe0', lineHeight: 1.5 }}>
+              <div className="modal-desc">
                 {tr(
                   lang,
                   'Elige cualquier tecla, combinación de teclas o botón del ratón (Rueda, Lateral 4/5 o Alt+Clic) para capturar un objeto en Diablo IV automáticamente.',
@@ -1474,7 +1608,7 @@ export const App: React.FC = () => {
               </div>
 
               <div className="scanner-modal-key-row">
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: '#a8a2b5' }}>
+                <span className="modal-label">
                   {tr(lang, 'Atajo actual:', 'Current binding:')}
                 </span>
                 {recordingTopHotkey ? (
@@ -1508,7 +1642,7 @@ export const App: React.FC = () => {
               </div>
 
               <div>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#a8a2b5', marginBottom: 7 }}>
+                <div className="modal-label" style={{ fontSize: 11.5, marginBottom: 7 }}>
                   {tr(lang, 'O elige un atajo rápido con un clic:', 'Or pick a quick preset in one click:')}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1534,22 +1668,12 @@ export const App: React.FC = () => {
 
               {(topHotkeyHint || scannerStatus?.hotkeyError) && (
                 <div className="scanner-warning-line" style={{ marginTop: 0 }}>
-                  <AlertTriangle size={13} color="#fbbf24" />
+                  <AlertTriangle size={13} className="icon-amber" />
                   <span>{topHotkeyHint || scannerStatus?.hotkeyError}</span>
                 </div>
               )}
 
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  paddingTop: 10,
-                  borderTop: '1px solid rgba(255,255,255,0.08)',
-                  flexWrap: 'wrap',
-                }}
-              >
+              <div className="modal-divider-row">
                 <button
                   type="button"
                   className={`toggle-chip ${scannerStatus?.hotkeyEnabled !== false ? 'active' : ''}`}
@@ -1584,6 +1708,7 @@ export const App: React.FC = () => {
         whatsNewItems={guideWhatsNew}
         lang={lang}
         currentHotkey={scannerStatus?.hotkey || prefs.scannerHotkey || 'F8'}
+        isMobile={Boolean(scannerStatus?.cameraMode)}
         initialStep={guideInitialStep}
         onClose={closeInteractiveGuide}
         onSwitchToFullGuide={() => setGuideMode('full')}

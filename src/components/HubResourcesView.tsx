@@ -201,11 +201,11 @@ export const HubResourcesView: React.FC<HubResourcesViewProps> = ({
             </h1>
             <div className="tier-meta-row">
               <span className="tier-meta-item">
-                <Newspaper size={13} color="#e0a94c" />
+                <Newspaper size={13} className="icon-gold" />
                 {tr(lang, 'Novedades en vivo desde', 'Live updates from')} <strong>maxroll.gg/d4</strong>
               </span>
               <span className="tier-meta-item">
-                <Globe size={13} color="#e0a94c" />
+                <Globe size={13} className="icon-gold" />
                 {tr(lang, 'Accesos directos a', 'Quick links to')} <strong>Maxroll</strong> &{' '}
                 <strong>DiabloNext (ES)</strong>
               </span>
@@ -231,7 +231,7 @@ export const HubResourcesView: React.FC<HubResourcesViewProps> = ({
 
         {loading && uniqueArticles.length === 0 ? (
           <div className="center-state" style={{ padding: '32px 16px' }}>
-            <Loader2 size={24} className="spin" color="#e0a94c" />
+            <Loader2 size={24} className="spin icon-gold" />
             <div style={{ fontSize: 13 }}>
               {tr(lang, 'Cargando noticias recientes de Maxroll D4...', 'Loading latest Maxroll D4 news...')}
             </div>
@@ -264,7 +264,7 @@ export const HubResourcesView: React.FC<HubResourcesViewProps> = ({
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 13, color: '#706980' }}>
+          <div className="text-muted" style={{ fontSize: 13 }}>
             {tr(
               lang,
               'No se pudieron cargar noticias ahora mismo. Pulsa "Actualizar" para reintentar.',

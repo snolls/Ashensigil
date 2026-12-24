@@ -113,8 +113,8 @@ export const TierListView: React.FC<TierListViewProps> = ({
   if (!data && loading) {
     return (
       <div className="center-state">
-        <Loader2 size={32} className="spin" color="#e0a94c" />
-        <div style={{ fontSize: 15, fontWeight: 700, color: '#f3f1f6' }}>
+        <Loader2 size={32} className="spin icon-gold" />
+        <div className="text-primary" style={{ fontSize: 15, fontWeight: 700 }}>
           {tr(lang, `Cargando ${metaLabel} desde Maxroll.gg...`, `Loading ${metaLabel} from Maxroll.gg...`)}
         </div>
         <div style={{ fontSize: 12.5 }}>
@@ -145,12 +145,12 @@ export const TierListView: React.FC<TierListViewProps> = ({
             <h1 className="tier-title">{data.title}</h1>
             <div className="tier-meta-row">
               <span className="tier-meta-item">
-                <Calendar size={13} color="#e0a94c" />
+                <Calendar size={13} className="icon-gold" />
                 {tr(lang, 'Actualizado en Maxroll:', 'Updated on Maxroll:')}{' '}
                 <strong>{data.modifiedIso || tr(lang, 'Reciente', 'Recent')}</strong>
               </span>
               <span className="tier-meta-item">
-                <Layers size={13} color="#e0a94c" />
+                <Layers size={13} className="icon-gold" />
                 <strong>{filteredItems.length}</strong> / {data.items.length} builds
               </span>
             </div>
@@ -204,19 +204,19 @@ export const TierListView: React.FC<TierListViewProps> = ({
             className={`class-chip ${trendFilter === 'up' ? 'active' : ''}`}
             onClick={() => setTrendFilter(trendFilter === 'up' ? 'all' : 'up')}
           >
-            <TrendingUp size={12} color="#4ade80" /> {tr(lang, 'Subiendo', 'Rising')}
+            <TrendingUp size={12} className="icon-emerald" /> {tr(lang, 'Subiendo', 'Rising')}
           </button>
           <button
             className={`class-chip ${trendFilter === 'new' ? 'active' : ''}`}
             onClick={() => setTrendFilter(trendFilter === 'new' ? 'all' : 'new')}
           >
-            <Sparkles size={12} color="#f5c76b" /> {tr(lang, 'Nuevas', 'New')}
+            <Sparkles size={12} className="icon-gold" /> {tr(lang, 'Nuevas', 'New')}
           </button>
           <button
             className={`class-chip ${trendFilter === 'down' ? 'active' : ''}`}
             onClick={() => setTrendFilter(trendFilter === 'down' ? 'all' : 'down')}
           >
-            <TrendingDown size={12} color="#f87171" /> {tr(lang, 'Bajando', 'Falling')}
+            <TrendingDown size={12} className="icon-crimson" /> {tr(lang, 'Bajando', 'Falling')}
           </button>
         </div>
 
@@ -236,7 +236,7 @@ export const TierListView: React.FC<TierListViewProps> = ({
             >
               <span
                 className="class-dot"
-                style={{ backgroundColor: CLASS_COLORS[cls.slug] || '#94a3b8' }}
+                style={{ backgroundColor: CLASS_COLORS[cls.slug] || 'var(--text-muted)' }}
               />
               {cls.name} <span className="chip-count">({cls.count})</span>
             </button>
@@ -258,7 +258,7 @@ export const TierListView: React.FC<TierListViewProps> = ({
               </div>
               <div className="tier-builds-grid">
                 {items.length === 0 ? (
-                  <div style={{ color: '#706980', fontSize: 12.5, padding: '12px 4px' }}>
+                  <div className="text-muted" style={{ fontSize: 12.5, padding: '12px 4px' }}>
                     {tr(lang, 'Sin builds en este tier', 'No builds in this tier')}
                   </div>
                 ) : (

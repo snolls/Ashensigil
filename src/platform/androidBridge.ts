@@ -136,7 +136,7 @@ export async function ensureCrossPlatformApi(): Promise<void> {
 
   // Style Android status bar to match Sanctuary Codex dark gothic theme
   if (isNative) {
-    StatusBar.setBackgroundColor({ color: '#0e0c14' }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#0b0b0c' }).catch(() => {});
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
   }
 

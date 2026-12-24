@@ -1,7 +1,7 @@
 {
   "name": "d4-maxroll-desktop",
-  "version": "1.1.1",
-  "androidVersion": "1.1.1",
+  "version": "1.2.0",
+  "androidVersion": "1.2.0",
   "description": "Sanctuary Codex — App de escritorio para Diablo 4 con Tier Lists, Builds, Target Farming de Jefes, traducción oficial ES y auto-actualización vía GitHub Releases",
   "license": "MIT",
   "author": "snolls",
@@ -12,14 +12,16 @@
   },
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.electron.json && electron .\"",
+    "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.electron.json && electron . --dev\"",
     "build:electron": "tsc -p tsconfig.electron.json",
     "build:web": "vite build",
     "build": "npm run build:web && npm run build:electron",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "dist": "npm run build && electron-builder --win --publish never",
-    "release:gh": "npm run build && electron-builder --win --publish always"
+    "release:gh": "npm run build && electron-builder --win --publish always",
+    "android:sync": "npm run build:web && npx cap sync android",
+    "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
   "build": {
     "appId": "com.snolls.sanctuarycodex",

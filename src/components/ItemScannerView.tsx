@@ -241,9 +241,9 @@ function getVerdictMeta(
                 `${statsSummary}. ¡Lista para equipar y disfrutar!`,
                 `${statsSummary}. Ready to equip!`
               ),
-        color: '#fde047',
-        bg: 'rgba(245, 158, 11, 0.2)',
-        icon: <Trophy size={18} color="#fde047" />,
+        color: '#dfc084',
+        bg: 'rgba(198, 161, 91, 0.12)',
+        icon: <Trophy size={18} className="icon-gold" />,
       };
     case 'great':
       return {
@@ -253,9 +253,9 @@ function getVerdictMeta(
           `${statsSummary}. Sigue los pasos de abajo para dejarla lista para tu build.`,
           `${statsSummary}. Follow the crafting steps below to optimize it for your build.`
         ),
-        color: '#4ade80',
-        bg: 'rgba(34, 197, 94, 0.18)',
-        icon: <CheckCircle2 size={18} color="#4ade80" />,
+        color: '#68b892',
+        bg: 'rgba(61, 153, 112, 0.12)',
+        icon: <CheckCircle2 size={18} className="icon-emerald" />,
       };
     case 'reroll':
       return {
@@ -265,9 +265,9 @@ function getVerdictMeta(
           `${statsSummary}. Cambiando 1 afijo en el Ocultista pasa a ser muy aprovechable.`,
           `${statsSummary}. Rerolling 1 affix at the Occultist makes it solid for your build.`
         ),
-        color: '#fb923c',
-        bg: 'rgba(249, 115, 22, 0.18)',
-        icon: <Wand2 size={18} color="#fb923c" />,
+        color: '#d98245',
+        bg: 'rgba(201, 138, 53, 0.12)',
+        icon: <Wand2 size={18} className="icon-amber" />,
       };
     case 'weak':
       return {
@@ -277,9 +277,9 @@ function getVerdictMeta(
           `Solo ${statsSummary}. No merece la pena invertir materiales de Maximización.`,
           `Only ${statsSummary}. Not worth spending Masterworking materials.`
         ),
-        color: '#facc15',
-        bg: 'rgba(234, 179, 8, 0.15)',
-        icon: <AlertTriangle size={18} color="#facc15" />,
+        color: '#c9a648',
+        bg: 'rgba(184, 148, 56, 0.10)',
+        icon: <AlertTriangle size={18} className="icon-gold" />,
       };
     default:
       return {
@@ -303,9 +303,9 @@ function getVerdictMeta(
                 `Solo ${statsSummary}. Puedes reciclarla en el Herrero o venderla.`,
                 `Only ${statsSummary}. Safe to salvage at the Blacksmith.`
               ),
-        color: '#f87171',
-        bg: 'rgba(239, 68, 68, 0.16)',
-        icon: <XCircle size={18} color="#f87171" />,
+        color: '#cf5c5c',
+        bg: 'rgba(158, 42, 43, 0.12)',
+        icon: <XCircle size={18} className="icon-crimson" />,
       };
   }
 }
@@ -678,13 +678,19 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
               {tr(lang, 'Analizador y Comparador de Objetos', 'Item Scanner & Build Comparator')}
             </div>
             <div className="scanner-safety-note">
-              <ShieldCheck size={13} color="#4ade80" />
+              <ShieldCheck size={13} className="icon-emerald" />
               <span>
-                {tr(
-                  lang,
-                  'OCR 100% local de Windows · Captura puntual bajo demanda · Sin overlays ni interacción con el cliente del juego',
-                  '100% local Windows OCR · On-demand single frame capture · No overlays or game client interaction'
-                )}
+                {isCameraMode
+                  ? tr(
+                      lang,
+                      'OCR 100% local en tu móvil (ML Kit) · Foto a la pantalla/TV o desde Galería · Sin subir imágenes ni tocar el juego',
+                      '100% local on-device OCR (ML Kit) · Photo of TV/screen or Gallery · No cloud uploads or game interaction'
+                    )
+                  : tr(
+                      lang,
+                      'OCR 100% local de Windows · Captura puntual bajo demanda · Sin overlays ni interacción con el cliente del juego',
+                      '100% local Windows OCR · On-demand single frame capture · No overlays or game client interaction'
+                    )}
               </span>
             </div>
           </div>
@@ -778,7 +784,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
         {!isCameraMode && (
         <div className="scanner-hotkey-bar">
           <div className="scanner-hotkey-left">
-            <Keyboard size={15} color="#e0a94c" />
+            <Keyboard size={15} className="icon-gold" />
             <span className="scanner-hotkey-label">
               {tr(lang, 'Tecla rápida de captura:', 'Capture hotkey:')}
             </span>
@@ -844,7 +850,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
 
         {(hotkeyRecordHint || scannerStatus?.hotkeyError) && (
           <div className="scanner-warning-line">
-            <AlertTriangle size={13} color="#fbbf24" />
+            <AlertTriangle size={13} className="icon-gold" />
             <span>{hotkeyRecordHint || scannerStatus?.hotkeyError}</span>
           </div>
         )}
@@ -876,53 +882,102 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
       {/* Main Content Area */}
       {!activeEntry ? (
         <div className="section-card scanner-empty-card">
-          <Camera size={36} color="#e0a94c" />
+          <Camera size={36} className="icon-gold" />
           <div className="scanner-empty-title">
-            {tr(
-              lang,
-              `Pon el ratón sobre un objeto en Diablo IV y pulsa ${formatAcceleratorLabel(currentHotkey)}`,
-              `Hover an item in Diablo IV and press ${formatAcceleratorLabel(currentHotkey)}`
-            )}
+            {isCameraMode
+              ? tr(
+                  lang,
+                  'Haz una foto al objeto en tu pantalla o súbela desde Galería',
+                  'Take a photo of an item on your screen or pick from Gallery'
+                )
+              : tr(
+                  lang,
+                  `Pon el ratón sobre un objeto en Diablo IV y pulsa ${formatAcceleratorLabel(currentHotkey)}`,
+                  `Hover an item in Diablo IV and press ${formatAcceleratorLabel(currentHotkey)}`
+                )}
           </div>
           <div className="scanner-empty-sub">
-            {tr(
-              lang,
-              'Sanctuary Codex capturará el recuadro del objeto, leerá sus estadísticas con Windows OCR en ~200 ms y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
-              'Sanctuary Codex will capture the item tooltip, read its stats locally with Windows OCR in ~200 ms, and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
-            )}
+            {isCameraMode
+              ? tr(
+                  lang,
+                  'Sanctuary Codex leerá sus estadísticas en tu móvil con ML Kit OCR 100% local y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
+                  'Sanctuary Codex will read its stats locally on your phone with ML Kit OCR and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
+                )
+              : tr(
+                  lang,
+                  'Sanctuary Codex capturará el recuadro del objeto, leerá sus estadísticas con Windows OCR en ~200 ms y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
+                  'Sanctuary Codex will capture the item tooltip, read its stats locally with Windows OCR in ~200 ms, and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
+                )}
           </div>
 
           <div className="scanner-tips-grid">
-            <div className="scanner-tip-box">
-              <strong>1. {tr(lang, 'Dos monitores', 'Dual monitors')}</strong>
-              <span>
-                {tr(
-                  lang,
-                  `Pasa el ratón sobre el objeto en el juego y pulsa ${formatAcceleratorLabel(currentHotkey)} — el resultado aparece al instante aquí sin perder el foco.`,
-                  `Hover the item in-game and press ${formatAcceleratorLabel(currentHotkey)} — the verdict appears here instantly.`
-                )}
-              </span>
-            </div>
-            <div className="scanner-tip-box">
-              <strong>2. {tr(lang, 'Un solo monitor', 'Single monitor')}</strong>
-              <span>
-                {tr(
-                  lang,
-                  'Pulsa "Capturar en 3s", vuelve a la ventana del juego sobre el objeto o usa Ventana sin bordes y revisa el veredicto al volver.',
-                  'Click "Capture in 3s", switch to your game hovering the item, and review the full verdict right after.'
-                )}
-              </span>
-            </div>
-            <div className="scanner-tip-box">
-              <strong>3. {tr(lang, 'Recorte manual rápido', 'Quick manual crop')}</strong>
-              <span>
-                {tr(
-                  lang,
-                  'Si el juego muestra 2 objetos comparados, pulsa "Ajustar recorte" y arrastra sobre el objeto exacto que quieres evaluar.',
-                  'If the game shows 2 side-by-side tooltips, click "Adjust crop" and drag around the exact tooltip.'
-                )}
-              </span>
-            </div>
+            {isCameraMode ? (
+              <>
+                <div className="scanner-tip-box">
+                  <strong>1. {tr(lang, 'Foto a la pantalla o TV', 'Photo of TV or screen')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      'Pulsa "Foto a la TV" y enfoca el recuadro del objeto en tu TV o monitor evitando reflejos.',
+                      'Tap "Photo of TV" and frame the item tooltip clearly on your TV or monitor.'
+                    )}
+                  </span>
+                </div>
+                <div className="scanner-tip-box">
+                  <strong>2. {tr(lang, 'Equipado vs Bolsa', 'Equipped vs Bag')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      'Si salen 2 objetos en pantalla se analizan ambos a la vez, o pulsa "Comparar con Equipado" para hacer una 2.ª foto.',
+                      'If 2 tooltips appear together both are scanned at once, or tap "Compare Equipped" for a 2nd photo.'
+                    )}
+                  </span>
+                </div>
+                <div className="scanner-tip-box">
+                  <strong>3. {tr(lang, 'Recorte táctil rápido', 'Quick touch crop')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      'Si la foto incluye fondo extra o varios objetos, pulsa "Ajustar recorte" y arrastra con el dedo sobre el objeto exacto.',
+                      'If the photo includes extra background or multiple tooltips, tap "Adjust crop" and drag with your finger.'
+                    )}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="scanner-tip-box">
+                  <strong>1. {tr(lang, 'Dos monitores', 'Dual monitors')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      `Pasa el ratón sobre el objeto en el juego y pulsa ${formatAcceleratorLabel(currentHotkey)} — el resultado aparece al instante aquí sin perder el foco.`,
+                      `Hover the item in-game and press ${formatAcceleratorLabel(currentHotkey)} — the verdict appears here instantly.`
+                    )}
+                  </span>
+                </div>
+                <div className="scanner-tip-box">
+                  <strong>2. {tr(lang, 'Un solo monitor', 'Single monitor')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      'Pulsa "Capturar en 3s", vuelve a la ventana del juego sobre el objeto o usa Ventana sin bordes y revisa el veredicto al volver.',
+                      'Click "Capture in 3s", switch to your game hovering the item, and review the full verdict right after.'
+                    )}
+                  </span>
+                </div>
+                <div className="scanner-tip-box">
+                  <strong>3. {tr(lang, 'Recorte manual rápido', 'Quick manual crop')}</strong>
+                  <span>
+                    {tr(
+                      lang,
+                      'Si el juego muestra 2 objetos comparados, pulsa "Ajustar recorte" y arrastra sobre el objeto exacto que quieres evaluar.',
+                      'If the game shows 2 side-by-side tooltips, click "Adjust crop" and drag around the exact tooltip.'
+                    )}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -962,7 +1017,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
 
             {activeEntry.capture.error && !activeEntry.editedText.trim() && (
               <div className="scanner-warning-line" style={{ marginBottom: 10 }}>
-                <AlertTriangle size={14} color="#f87171" />
+                <AlertTriangle size={14} className="icon-crimson" />
                 <span>{activeEntry.capture.error}</span>
               </div>
             )}
@@ -1008,7 +1063,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
 
             {showRawEditor && (
               <div style={{ marginTop: 10 }}>
-                <div style={{ fontSize: 11.5, color: '#a8a2b5', marginBottom: 5 }}>
+                <div className="text-secondary" style={{ fontSize: 11.5, marginBottom: 5 }}>
                   {tr(
                     lang,
                     'Texto leído (puedes corregirlo y la comparación se actualiza al instante):',
@@ -1036,7 +1091,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
               <div className={`section-card scanner-h2h-card winner-${headToHead.winner}`}>
                 <div className="scanner-h2h-header">
                   <div className="scanner-h2h-title-row">
-                    <Swords size={16} color={headToHead.winner === 'candidate' ? '#4ade80' : '#fde047'} />
+                    <Swords size={16} className={headToHead.winner === 'candidate' ? 'icon-emerald' : 'icon-gold'} />
                     <span className="scanner-h2h-tag">
                       {tr(lang, 'COMPARADOR EQUIPADO VS BOLSA', 'EQUIPPED VS BAG COMPARE')}
                     </span>
@@ -1079,7 +1134,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
                         </span>
                       )}
                       {equippedReport.parsed.greaterAffixCount > 0 && (
-                        <span style={{ color: '#fde047', fontWeight: 700 }}>
+                        <span className="text-gold" style={{ fontWeight: 700 }}>
                           · {'★'.repeat(Math.min(4, equippedReport.parsed.greaterAffixCount))} {equippedReport.parsed.greaterAffixCount} GA
                         </span>
                       )}
@@ -1124,7 +1179,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
                         </span>
                       )}
                       {candidateReport.parsed.greaterAffixCount > 0 && (
-                        <span style={{ color: '#fde047', fontWeight: 700 }}>
+                        <span className="text-gold" style={{ fontWeight: 700 }}>
                           · {'★'.repeat(Math.min(4, candidateReport.parsed.greaterAffixCount))} {candidateReport.parsed.greaterAffixCount} GA
                         </span>
                       )}
@@ -1153,19 +1208,25 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
             )}
             {!report || !report.targetItem ? (
               <div className="section-card">
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#fde68a', marginBottom: 6 }}>
+                <div className="text-gold" style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>
                   {tr(
                     lang,
                     'No se pudo detectar texto claro del objeto.',
                     'Could not read clear item text.'
                   )}
                 </div>
-                <div style={{ fontSize: 12.5, color: '#a8a2b5' }}>
-                  {tr(
-                    lang,
-                    'Prueba a pulsar "Ajustar recorte" arriba a la izquierda y dibuja un rectángulo exacto sobre el tooltip del objeto, o asegúrate de que Diablo IV esté en modo Ventana sin bordes.',
-                    'Try clicking "Adjust crop" on the left and dragging directly around the item tooltip, or make sure Diablo IV runs in Windowed Fullscreen.'
-                  )}
+                <div className="text-secondary" style={{ fontSize: 12.5 }}>
+                  {isCameraMode
+                    ? tr(
+                        lang,
+                        'Prueba a pulsar "Ajustar recorte" arriba y arrastra con el dedo sobre el recuadro del objeto, o haz la foto más cerca y evitando reflejos en la pantalla.',
+                        'Try tapping "Adjust crop" above and drag with your finger over the item tooltip, or retake the photo closer without screen glare.'
+                      )
+                    : tr(
+                        lang,
+                        'Prueba a pulsar "Ajustar recorte" arriba a la izquierda y dibuja un rectángulo exacto sobre el tooltip del objeto, o asegúrate de que Diablo IV esté en modo Ventana sin bordes.',
+                        'Try clicking "Adjust crop" on the left and dragging directly around the item tooltip, or make sure Diablo IV runs in Windowed Fullscreen.'
+                      )}
                 </div>
               </div>
             ) : (
@@ -1272,11 +1333,19 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
                         {report.parsed.isTruncatedByGameScroll && (
                           <span
                             className="scanner-meta-chip warn"
-                            title={tr(
-                              lang,
-                              'Diablo IV ocultó la parte inferior de este tooltip con scroll ("Desplazar hacia abajo"). Si falta el aspecto o algún templado, quita la comparación (Shift) o haz scroll en el juego.',
-                              'Diablo IV hid the bottom of this tooltip behind "Scroll down". Release Shift or scroll in-game if Aspect/Temper is cut off.'
-                            )}
+                            title={
+                              isCameraMode
+                                ? tr(
+                                    lang,
+                                    'Diablo IV ocultó la parte inferior de este recuadro con scroll ("Desplazar hacia abajo"). Haz scroll en el juego para mostrarlo completo antes de fotografiarlo.',
+                                    'Diablo IV hid the bottom of this tooltip behind "Scroll down". Scroll in-game so the full tooltip is visible before taking the photo.'
+                                  )
+                                : tr(
+                                    lang,
+                                    'Diablo IV ocultó la parte inferior de este tooltip con scroll ("Desplazar hacia abajo"). Si falta el aspecto o algún templado, quita la comparación (Shift) o haz scroll en el juego.',
+                                    'Diablo IV hid the bottom of this tooltip behind "Scroll down". Release Shift or scroll in-game if Aspect/Temper is cut off.'
+                                  )
+                            }
                           >
                             ⚠ {tr(lang, 'Tooltip con scroll en D4', 'D4 tooltip scrolled')}
                           </span>
@@ -1386,7 +1455,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
 
                   {bestOtherVariant && (
                     <div className="scanner-other-variant-banner">
-                      <Sparkles size={14} color="#fde047" />
+                      <Sparkles size={14} className="icon-gold" />
                       <span>
                         {tr(
                           lang,
@@ -1473,7 +1542,7 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
                       {tr(lang, 'sobra (cambiar en Ocultista)', 'reroll at Occultist')}
                     </div>
                     {report.analyzedAffixes.length === 0 ? (
-                      <div style={{ fontSize: 12.5, color: '#706980' }}>
+                      <div className="text-muted" style={{ fontSize: 12.5 }}>
                         {tr(lang, 'No se detectaron líneas de afijos claras.', 'No clear affix lines detected.')}
                       </div>
                     ) : (
@@ -1557,8 +1626,8 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
                           >
                             <span className="scanner-affix-tag">{missing ? '○' : '✓'}</span>
                             <span
-                              className="scanner-affix-text"
-                              style={isMw ? { color: '#fdba74', fontWeight: 700 } : undefined}
+                              className={isMw ? 'scanner-affix-text text-amber' : 'scanner-affix-text'}
+                              style={isMw ? { fontWeight: 700 } : undefined}
                             >
                               {aff.isGreater ? '★ ' : ''}
                               {aff.name || aff.text}
@@ -1618,13 +1687,19 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
           <div className="modal-panel scanner-crop-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15 }}>
-                <Crop size={16} color="#e0a94c" />
+                <Crop size={16} className="icon-gold" />
                 <span>
-                  {tr(
-                    lang,
-                    'Arrastra un rectángulo sobre el tooltip del objeto que quieres analizar',
-                    'Drag a rectangle over the item tooltip you want to scan'
-                  )}
+                  {isCameraMode
+                    ? tr(
+                        lang,
+                        'Arrastra con el dedo sobre el recuadro del objeto que quieres analizar',
+                        'Drag with your finger over the item tooltip you want to scan'
+                      )
+                    : tr(
+                        lang,
+                        'Arrastra un rectángulo sobre el tooltip del objeto que quieres analizar',
+                        'Drag a rectangle over the item tooltip you want to scan'
+                      )}
                 </span>
               </div>
               <button className="btn btn-ghost" style={{ padding: 4 }} onClick={() => setCropModalOpen(false)}>

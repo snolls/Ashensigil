@@ -2509,7 +2509,7 @@ export class D4GameDatabase {
           name,
           description: desc,
           ranks,
-          maxRanks: typeof rew.ranks === 'number' ? rew.ranks : undefined,
+          maxRanks: Math.max(1, ranks),
           iconUrl: icon,
         });
       } else {
