@@ -75,7 +75,7 @@ jobs:
 
           mkdir -p release-android
           APK_SRC=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
-          APK_NAME="Sanctuary-Codex-Android-${VER}.apk"
+          APK_NAME="Ashensigil-Android-${VER}.apk"
           cp "$APK_SRC" "release-android/${APK_NAME}"
           SIZE_MB=$(awk "BEGIN {printf \"%.1f\", $(stat -c%s "release-android/${APK_NAME}") / 1048576}")
 

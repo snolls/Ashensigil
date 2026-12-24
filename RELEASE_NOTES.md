@@ -1,11 +1,6 @@
-## ✨ Novedades de Ashensigil Desktop v1.3.0
+## ✨ Novedades de Ashensigil Desktop v1.3.1
 
-*(anteriormente Sanctuary Codex)*
-
-### 🛡️ Nueva identidad visual: Ashensigil
-- Nuevo nombre, **icono artesanal** de sigilo en hierro forjado, latón envejecido y granate sobre obsidiana, y **banner editorial** renovado.
-- Migración transparente: si vienes de **Sanctuary Codex**, tus favoritos, lista de farmeo y configuración se conservan intactos.
-
-### 🌐 Web y documentación actualizadas
-- Página oficial y READMEs rediseñados al estilo **Obsidian Craft**.
-- **11 capturas reales** (`1440×900`) recién generadas de la interfaz actual de Ashensigil.
+### 🚀 Migración oficial de repositorio
+- Repo oficial migrado a `snolls/Ashensigil` y web oficial en `https://snolls.github.io/Ashensigil/`.
+- Auto-actualizador, reportes de incidencias e instalador (`Ashensigil-Setup-1.3.1.exe`) apuntando nativamente al nuevo repositorio.
+- Actualización transparente sobre instalaciones previas conservando configuración, favoritos y lista de farmeo.

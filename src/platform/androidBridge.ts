@@ -28,8 +28,8 @@ declare const __APP_VERSION__: string;
 declare const __ANDROID_VERSION__: string;
 
 const PREFS_STORAGE_KEY = 'sc_mobile_prefs_v1';
-const GITHUB_RELEASES_API = 'https://api.github.com/repos/snolls/Sanctuary-Codex/releases?per_page=20';
-const GITHUB_RELEASES_URL = 'https://github.com/snolls/Sanctuary-Codex/releases';
+const GITHUB_RELEASES_API = 'https://api.github.com/repos/snolls/Ashensigil/releases?per_page=20';
+const GITHUB_RELEASES_URL = 'https://github.com/snolls/Ashensigil/releases';
 
 function extractReleaseSemver(input: string): string {
   const m = String(input || '').match(/(\d+\.\d+\.\d+)/);
@@ -304,7 +304,7 @@ export async function ensureCrossPlatformApi(): Promise<void> {
     emitUpdateState(updateState);
     try {
       const res = await coreFetch(GITHUB_RELEASES_API, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SanctuaryCodex-Android' },
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Ashensigil-Android' },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const list = await res.json<any[]>();
@@ -328,7 +328,7 @@ export async function ensureCrossPlatformApi(): Promise<void> {
         );
         if (!apkAsset) continue;
         const rawTag = String(rel.tag_name || '');
-        // Prefer the APK's own version from its filename (e.g. Sanctuary-Codex-Android-1.0.46.apk)
+        // Prefer the APK's own version from its filename (e.g. Ashensigil-Android-1.3.1.apk)
         // so carrying the same APK inside Desktop releases (v1.0.52+) NEVER triggers false Android updates.
         const ver = extractReleaseSemver(String(apkAsset.name || '')) || extractReleaseSemver(rawTag);
         if (!ver) continue;

@@ -19,7 +19,7 @@ export interface AppUpdateState {
 }
 
 const GITHUB_OWNER = 'snolls';
-const GITHUB_REPO = 'Sanctuary-Codex';
+const GITHUB_REPO = 'Ashensigil';
 const RELEASES_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
 const RELEASES_PAGE = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
 
@@ -256,7 +256,7 @@ export class AppUpdaterManager {
     try {
       const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=15`, {
         headers: {
-          'User-Agent': 'Sanctuary-Codex-Updater',
+          'User-Agent': 'Ashensigil-Updater',
           Accept: 'application/vnd.github+json',
         },
         signal: AbortSignal.timeout(10_000),
@@ -347,7 +347,7 @@ export class AppUpdaterManager {
         // Ignore cleanup errors
       }
       // isSilent = true -> applies update silently in-place without re-running the NSIS wizard
-      // isForceRunAfter = true -> passes --force-run so NSIS automatically relaunches Sanctuary Codex
+      // isForceRunAfter = true -> passes --force-run so NSIS automatically relaunches Ashensigil
       autoUpdater.quitAndInstall(true, true);
     }
   }

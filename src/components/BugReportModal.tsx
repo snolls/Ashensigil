@@ -105,7 +105,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
       body: bodyLines.join('\n'),
       labels: kind === 'feature' ? 'enhancement' : 'bug',
     });
-    return `https://github.com/snolls/Sanctuary-Codex/issues/new?${params.toString()}`;
+    return `https://github.com/snolls/Ashensigil/issues/new?${params.toString()}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

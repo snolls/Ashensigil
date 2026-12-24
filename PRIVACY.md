@@ -30,8 +30,8 @@ Para mostrar contenido actualizado de Diablo IV, la aplicación realiza solicitu
 Cada servicio externo se rige por su propia política de privacidad. Ashensigil nunca envía información personal en dichas consultas.
 
 ## 4. Cambios en esta política
-Cualquier actualización relevante de esta Política de Privacidad se publicará en este mismo documento dentro del repositorio oficial de [Ashensigil](https://github.com/snolls/Sanctuary-Codex).
+Cualquier actualización relevante de esta Política de Privacidad se publicará en este mismo documento dentro del repositorio oficial de [Ashensigil](https://github.com/snolls/Ashensigil).
 
 ## 5. Contacto
 Si tienes dudas o solicitudes relacionadas con esta política, puedes abrir un *Issue* en el repositorio oficial:  
-https://github.com/snolls/Sanctuary-Codex/issues
+https://github.com/snolls/Ashensigil/issues

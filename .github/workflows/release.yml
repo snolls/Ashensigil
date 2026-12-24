@@ -48,15 +48,15 @@ jobs:
           $yml = Get-Content "release/latest.yml" -Raw
           $exeMatch = [regex]::Match($yml, "path:\s*(.+)")
           $sizeMatch = [regex]::Match($yml, "size:\s*(\d+)")
-          $exeName = if ($exeMatch.Success) { $exeMatch.Groups[1].Value.Trim() } else { "Sanctuary-Codex-Setup.exe" }
+          $exeName = if ($exeMatch.Success) { $exeMatch.Groups[1].Value.Trim() } else { "Ashensigil-Setup.exe" }
           $sizeMb = if ($sizeMatch.Success) { [math]::Round([double]$sizeMatch.Groups[1].Value / 1MB, 1) } else { 0 }
 
           $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
           $androidVer = if ($pkg.androidVersion) { "$($pkg.androidVersion)" } else { "1.0.45" }
           $androidTag = "android-v$androidVer"
-          $androidApkUrl = "https://github.com/snolls/Sanctuary-Codex/releases/download/$androidTag/Sanctuary-Codex-Android-$androidVer.apk"
-          $androidRelUrl = "https://github.com/snolls/Sanctuary-Codex/releases/tag/$androidTag"
-          $androidAllUrl = "https://github.com/snolls/Sanctuary-Codex/releases?q=android-v"
+          $androidApkUrl = "https://github.com/snolls/Ashensigil/releases/download/$androidTag/Ashensigil-Android-$androidVer.apk"
+          $androidRelUrl = "https://github.com/snolls/Ashensigil/releases/tag/$androidTag"
+          $androidAllUrl = "https://github.com/snolls/Ashensigil/releases?q=android-v"
 
           $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Ashensigil para Windows." }
 
@@ -71,7 +71,7 @@ jobs:
           3. Si ya tienes una versión instalada, la app detectará **$tag** automáticamente y actualizará en segundo plano.
 
           ### 📱 Instalación y actualización (Android APK — v$androidVer)
-          1. Descarga **``Sanctuary-Codex-Android-$androidVer.apk``** directamente en la sección **Assets** de abajo (o desde [``$androidTag``]($androidRelUrl)).
+          1. Descarga **``Ashensigil-Android-$androidVer.apk``** directamente en la sección **Assets** de abajo (o desde [``$androidTag``]($androidRelUrl)).
           2. Windows y Android mantienen versiones independientes: si el APK no cambia en esta actualización de PC, los usuarios de Android no recibirán falsos avisos.
           "@
 
@@ -86,8 +86,8 @@ jobs:
           $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
           $androidVer = if ($pkg.androidVersion) { "$($pkg.androidVersion)" } else { "" }
           $assets = @(
-            (Get-Item "release/Sanctuary-Codex-Setup-*.exe").FullName,
-            (Get-Item "release/Sanctuary-Codex-Setup-*.exe.blockmap").FullName,
+            (Get-Item "release/Ashensigil-Setup-*.exe").FullName,
+            (Get-Item "release/Ashensigil-Setup-*.exe.blockmap").FullName,
             (Get-Item "release/latest.yml").FullName
           )
 
@@ -95,7 +95,7 @@ jobs:
           if ($androidVer) {
             $ErrorActionPreference = 'Continue'
             gh release download "android-v$androidVer" --pattern "*.apk" --dir "release" --clobber *>$null
-            $apkItem = Get-Item "release/Sanctuary-Codex-Android-*.apk" -ErrorAction SilentlyContinue | Select-Object -First 1
+            $apkItem = Get-Item "release/*.apk" -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($apkItem) {
               $assets += $apkItem.FullName
             }

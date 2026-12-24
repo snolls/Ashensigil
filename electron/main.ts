@@ -674,7 +674,7 @@ function registerIpcHandlers(): void {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          'User-Agent': `Sanctuary-Codex-Desktop/${app.getVersion()}`,
+          'User-Agent': `Ashensigil-Desktop/${app.getVersion()}`,
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(15_000),

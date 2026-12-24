@@ -1,12 +1,12 @@
 name: "🐛 Reportar un bug / Report a bug"
-description: "Informa de un fallo en Sanctuary Codex (Windows o Android)"
+description: "Informa de un fallo en Ashensigil (Windows o Android)"
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Gracias por ayudar a mejorar **Sanctuary Codex**. Rellena los campos de abajo (puedes pegar capturas de pantalla directamente en la descripción).
+        Gracias por ayudar a mejorar **Ashensigil**. Rellena los campos de abajo (puedes pegar capturas de pantalla directamente en la descripción).
 
   - type: dropdown
     id: platform
@@ -23,7 +23,7 @@ body:
     id: app_version
     attributes:
       label: "Versión de la app / App version"
-      placeholder: "Ej: v1.0.56 (PC) o v1.0.51 (Android)"
+      placeholder: "Ej: v1.3.1 (PC) o v1.3.1 (Android)"
     validations:
       required: true
 

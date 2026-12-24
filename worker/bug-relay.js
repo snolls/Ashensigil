@@ -1,17 +1,17 @@
 /**
- * Sanctuary Codex — Cloudflare Worker Bug Report Relay
+ * Ashensigil — Cloudflare Worker Bug Report Relay
  *
  * Receives structured bug/feature reports from the Desktop & Android apps
- * and creates GitHub Issues in snolls/Sanctuary-Codex without requiring
+ * and creates GitHub Issues in snolls/Ashensigil without requiring
  * users to have a GitHub account or exposing any token in the client apps.
  *
  * Required Cloudflare Secret (Settings -> Variables and Secrets):
  *   GITHUB_TOKEN  — Fine-grained GitHub PAT with ONLY "Issues: Read and write"
- *                   scoped exclusively to snolls/Sanctuary-Codex.
+ *                   scoped exclusively to snolls/Ashensigil.
  */
 
 const GITHUB_OWNER = 'snolls';
-const GITHUB_REPO = 'Sanctuary-Codex';
+const GITHUB_REPO = 'Ashensigil';
 const MAX_REPORTS_PER_WINDOW = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -147,7 +147,7 @@ export default {
           Authorization: `Bearer ${env.GITHUB_TOKEN}`,
           Accept: 'application/vnd.github+json',
           'Content-Type': 'application/json',
-          'User-Agent': 'Sanctuary-Codex-Bug-Relay/1.0',
+          'User-Agent': 'Ashensigil-Bug-Relay/1.0',
           'X-GitHub-Api-Version': '2022-11-28',
         },
         body: JSON.stringify({
