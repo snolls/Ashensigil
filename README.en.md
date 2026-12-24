@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest">
-    <img src="https://img.shields.io/github/v/release/snolls/Sanctuary-Codex?style=for-the-badge&color=c6a15b&labelColor=111113&label=Latest%20Release" alt="Latest Release" />
+  <a href="https://github.com/snolls/Ashensigil/releases/latest">
+    <img src="https://img.shields.io/github/v/release/snolls/Ashensigil?style=for-the-badge&color=c6a15b&labelColor=111113&label=Latest%20Release" alt="Latest Release" />
   </a>
-  <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest">
+  <a href="https://github.com/snolls/Ashensigil/releases/latest">
     <img src="https://img.shields.io/badge/Windows-x64%20Installer-9e2a2b?style=for-the-badge&logo=windows&logoColor=white&labelColor=111113" alt="Windows x64" />
   </a>
-  <a href="https://github.com/snolls/Sanctuary-Codex/releases/latest">
+  <a href="https://github.com/snolls/Ashensigil/releases/latest">
     <img src="https://img.shields.io/badge/Android-APK%20Download-3d9970?style=for-the-badge&logo=android&logoColor=white&labelColor=111113" alt="Android APK" />
   </a>
   <img src="https://img.shields.io/badge/Language-EN%20%2F%20ES-5b8fb9?style=for-the-badge&labelColor=111113" alt="English and Spanish" />
@@ -29,7 +29,7 @@
     <img src="https://img.shields.io/badge/VirusTotal-0%2F63%20Clean-3d9970?style=for-the-badge&logo=virustotal&logoColor=white&labelColor=111113" alt="VirusTotal 0/63 Clean" />
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/snolls/Sanctuary-Codex?style=for-the-badge&color=c6a15b&labelColor=111113&label=License" alt="MIT License" />
+    <img src="https://img.shields.io/github/license/snolls/Ashensigil?style=for-the-badge&color=c6a15b&labelColor=111113&label=License" alt="MIT License" />
   </a>
 </p>
 
@@ -162,8 +162,8 @@ Engineered to stay open alongside Diablo IV with zero FPS impact — even on low
 
 ## 🚀 Quick Install (Windows)
 
-1. Visit the **[Latest GitHub Release](https://github.com/snolls/Sanctuary-Codex/releases/latest)**.
-2. Download the installer **`Sanctuary-Codex-Setup-<version>.exe`**.
+1. Visit the **[Latest GitHub Release](https://github.com/snolls/Ashensigil/releases/latest)**.
+2. Download the installer **`Ashensigil-Setup-<version>.exe`**.
 3. Run the step-by-step setup wizard: choose your installation folder and whether to create **Desktop** and/or **Start Menu** shortcuts.
 
 > **Windows SmartScreen Note:** As a free, unsigned community project, Windows may show a SmartScreen warning the first time you run the installer. Click **More info → Run anyway**.
@@ -180,8 +180,8 @@ Engineered to stay open alongside Diablo IV with zero FPS impact — even on low
 - **"Install unknown apps"** permission enabled on Android
 
 ### How to install the APK
-1. Open **[GitHub Releases](https://github.com/snolls/Sanctuary-Codex/releases)** and select the latest **Android** release (tagged **`android-v*`** or the latest release containing an `.apk`).
-2. Download the **`.apk`** file (`Sanctuary-Codex-Android-<version>.apk` or `app-release.apk`).
+1. Open **[GitHub Releases](https://github.com/snolls/Ashensigil/releases)** and select the latest **Android** release (tagged **`android-v*`** or the latest release containing an `.apk`).
+2. Download the **`.apk`** file (`Ashensigil-Android-<version>.apk` or `app-release.apk`).
 3. Tap the downloaded `.apk` on your phone or tablet and select **Install**.
 4. Grant camera permission when scanning your first item.
 

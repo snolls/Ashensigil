@@ -54,7 +54,7 @@ public class ApkUpdaterPlugin extends Plugin {
                     conn.setConnectTimeout(20000);
                     conn.setReadTimeout(30000);
                     conn.setInstanceFollowRedirects(true);
-                    conn.setRequestProperty("User-Agent", "SanctuaryCodex-Android");
+                    conn.setRequestProperty("User-Agent", "Ashensigil-Android");
                     conn.connect();
                     code = conn.getResponseCode();
                     if (code == HttpURLConnection.HTTP_MOVED_PERM

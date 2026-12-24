@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const REPO = 'snolls/Sanctuary-Codex';
+  const REPO = 'snolls/Ashensigil';
   const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
   const FALLBACK_URL = `https://github.com/${REPO}/releases/latest`;
 
@@ -24,7 +24,7 @@
       'gallery.desc': 'Desplázate para recorrer las pantallas reales de Ashensigil. Pulsa cualquier captura para inspeccionarla a resolución completa.',
       'gallery.prio': 'Aspectos & Stats',
       'gallery.news': 'Noticias y Recursos',
-      'hero.kicker': 'DIABLO IV · v1.3.0 OBSIDIAN CRAFT · GRATUITO Y OPEN SOURCE',
+      'hero.kicker': 'DIABLO IV · v1.3.1 OBSIDIAN CRAFT · GRATUITO Y OPEN SOURCE',
       'hero.lead': 'El grimorio nativo que sustituye tus diez pestañas del navegador. Builds interactivas con árboles originales, tableros de Paragón, Planes de Guerra, Target Farming y escáner OCR en vivo para Windows, PS5 y Xbox.',
       'dl.winBtn': 'Descargar para Windows',
       'dl.apkBtn': 'Descargar APK Android',
@@ -114,7 +114,7 @@
       'gallery.desc': 'Scroll to glide through real Ashensigil screens. Click any capture to inspect it at full resolution.',
       'gallery.prio': 'Aspects & Stats',
       'gallery.news': 'News & Resources',
-      'hero.kicker': 'DIABLO IV · v1.3.0 OBSIDIAN CRAFT · FREE & OPEN SOURCE',
+      'hero.kicker': 'DIABLO IV · v1.3.1 OBSIDIAN CRAFT · FREE & OPEN SOURCE',
       'hero.lead': 'The native dark-fantasy companion that replaces ten browser tabs. Interactive builds with original skill trees, Paragon boards, War Plans, Boss Target Farming, and live offline OCR item scanning for Windows, PS5 & Xbox.',
       'dl.winBtn': 'Download for Windows',
       'dl.apkBtn': 'Download Android APK',
@@ -322,10 +322,10 @@
         : 'es';
   let currentTab = 'tierlist';
   let releaseInfo = {
-    winVer: 'v1.3.0',
+    winVer: 'v1.3.1',
     winSize: '',
     winUrl: FALLBACK_URL,
-    apkVer: 'v1.3.0',
+    apkVer: 'v1.3.1',
     apkSize: '',
     apkUrl: FALLBACK_URL,
   };

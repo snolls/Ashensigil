@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://snolls.github.io/Sanctuary-Codex/sitemap.xml
+Sitemap: https://snolls.github.io/Ashensigil/sitemap.xml

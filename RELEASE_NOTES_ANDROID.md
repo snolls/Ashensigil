@@ -1,10 +1,6 @@
-## ✨ Novedades de Ashensigil Android v1.3.0
+## ✨ Novedades de Ashensigil Android v1.3.1
 
-*(anteriormente Sanctuary Codex)*
-
-### 🛡️ Nueva identidad visual: Ashensigil
-- Nuevo nombre, **icono artesanal** adaptativo en hierro forjado, latón y granate y **pantallas de carga (splash)** sobre obsidiana `#0b0b0c`.
-- Actualización directa sobre la app instalada sin perder favoritos, builds ni lista de farmeo.
-
-### 🌐 Web y documentación actualizadas
-- Página oficial, banner y galería actualizados al estilo **Obsidian Craft** con capturas nuevas.
+### 🚀 Migración oficial de repositorio
+- Repo oficial migrado a `snolls/Ashensigil` y nuevo nombre de paquete descargable `Ashensigil-Android-1.3.1.apk`.
+- Comprobador de actualizaciones integrado y reportes apuntando directamente a `snolls/Ashensigil`.
+- Actualización directa sobre la app instalada sin perder datos locales.
