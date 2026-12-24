@@ -58,7 +58,7 @@ jobs:
           $androidRelUrl = "https://github.com/snolls/Sanctuary-Codex/releases/tag/$androidTag"
           $androidAllUrl = "https://github.com/snolls/Sanctuary-Codex/releases?q=android-v"
 
-          $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Sanctuary Codex para Windows." }
+          $baseNotes = if (Test-Path "RELEASE_NOTES.md") { Get-Content "RELEASE_NOTES.md" -Raw } else { "Nueva versión de Ashensigil para Windows." }
 
           $body = @"
           $baseNotes
@@ -109,7 +109,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
 
           gh release create $tag @assets `
-            --title "Sanctuary Codex Desktop $tag" `
+            --title "Ashensigil Desktop $tag" `
             --notes-file "release/GENERATED_NOTES.md" `
             --latest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

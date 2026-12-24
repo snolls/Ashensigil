@@ -900,13 +900,13 @@ export const ItemScannerView: React.FC<ItemScannerViewProps> = ({
             {isCameraMode
               ? tr(
                   lang,
-                  'Sanctuary Codex leerá sus estadísticas en tu móvil con ML Kit OCR 100% local y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
-                  'Sanctuary Codex will read its stats locally on your phone with ML Kit OCR and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
+                  'Ashensigil leerá sus estadísticas en tu móvil con ML Kit OCR 100% local y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
+                  'Ashensigil will read its stats locally on your phone with ML Kit OCR and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
                 )
               : tr(
                   lang,
-                  'Sanctuary Codex capturará el recuadro del objeto, leerá sus estadísticas con Windows OCR en ~200 ms y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
-                  'Sanctuary Codex will capture the item tooltip, read its stats locally with Windows OCR in ~200 ms, and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
+                  'Ashensigil capturará el recuadro del objeto, leerá sus estadísticas con Windows OCR en ~200 ms y lo comparará automáticamente con tu build activa (afijos, prioridad de Maximización ↑, reencantamiento en el Ocultista, Templados y Aspecto).',
+                  'Ashensigil will capture the item tooltip, read its stats locally with Windows OCR in ~200 ms, and compare it against your active build (affixes, Masterworking ↑ priority, Occultist reroll advice, Tempers, and Aspect).'
                 )}
           </div>
 

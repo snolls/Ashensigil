@@ -262,8 +262,8 @@ export const App: React.FC = () => {
           setToast({
             message: tr(
               curLang,
-              `¡Actualización completada! Sanctuary Codex se ha actualizado a v${st.currentVersion} correctamente.`,
-              `Update complete! Sanctuary Codex has been updated to v${st.currentVersion}.`
+              `¡Actualización completada! Ashensigil se ha actualizado a v${st.currentVersion} correctamente.`,
+              `Update complete! Ashensigil has been updated to v${st.currentVersion}.`
             ),
             changes: [],
           });
@@ -312,8 +312,8 @@ export const App: React.FC = () => {
         setToast({
           message: tr(
             curLang,
-            `Sanctuary Codex v${st.currentVersion} está actualizado (última versión en GitHub Releases).`,
-            `Sanctuary Codex v${st.currentVersion} is up to date (latest GitHub Release).`
+            `Ashensigil v${st.currentVersion} está actualizado (última versión en GitHub Releases).`,
+            `Ashensigil v${st.currentVersion} is up to date (latest GitHub Release).`
           ),
           changes: [],
         });
@@ -1067,10 +1067,10 @@ export const App: React.FC = () => {
       <header className="topbar">
         <div className="brand">
           <div className="brand-emblem">
-            <img src={appLogo} alt="Sanctuary Codex" className="brand-logo-img" />
+            <img src={appLogo} alt="Ashensigil" className="brand-logo-img" />
           </div>
           <div>
-            <div className="brand-title">SANCTUARY CODEX</div>
+            <div className="brand-title">ASHENSIGIL</div>
             <div className="brand-subtitle">
               {tr(
                 lang,

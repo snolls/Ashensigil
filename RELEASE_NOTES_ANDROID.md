@@ -1,10 +1,10 @@
-## ✨ Novedades de Sanctuary Codex Android v1.2.0
+## ✨ Novedades de Ashensigil Android v1.3.0
 
-### 🎨 Rediseño visual "Sanctuary Editorial / Dark Obsidian Craft"
-- Interfaz obsidiana renovada con barra de estado y navegación nativas `#0b0b0c` y soporte **EdgeToEdge** sin solapamientos en Android 15+.
-- Barra de **Progresión** unificada y fija junto a las pestañas de sección dentro de cada build.
+*(anteriormente Sanctuary Codex)*
 
-### 📱 Pulido específico para móvil
-- Corrección de desbordamientos en el menú de Ajustes, badges (como `1 / 6` en la guía) y grids en pantallas estrechas.
-- Textos, guía interactiva, tableros y escáner OCR adaptados a móvil (ML Kit cámara/galería y gestos táctiles).
-- Corrección en el Árbol de Habilidades: los nodos modificadores/mejora muestran ahora **`1/1`** en lugar de `1/3`.
+### 🛡️ Nueva identidad visual: Ashensigil
+- Nuevo nombre, **icono artesanal** adaptativo en hierro forjado, latón y granate y **pantallas de carga (splash)** sobre obsidiana `#0b0b0c`.
+- Actualización directa sobre la app instalada sin perder favoritos, builds ni lista de farmeo.
+
+### 🌐 Web y documentación actualizadas
+- Página oficial, banner y galería actualizados al estilo **Obsidian Craft** con capturas nuevas.

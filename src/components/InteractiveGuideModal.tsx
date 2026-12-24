@@ -135,6 +135,16 @@ export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
     descEn:
       'Skill modifier/upgrade nodes now show 1/1 instead of 1/3, mobile overflows are fixed, and Android now uses native touch/camera copy with clean EdgeToEdge margins.',
   },
+  {
+    version: '1.3.0',
+    icon: 'guide',
+    titleEs: 'Nueva identidad: Ashensigil',
+    titleEn: 'New Identity: Ashensigil',
+    descEs:
+      'Sanctuary Codex pasa a llamarse Ashensigil, estrenando emblema forjado, banner editorial, web Obsidian Craft y capturas renovadas. Todos tus datos, favoritos y checklist se mantienen intactos.',
+    descEn:
+      'Sanctuary Codex is now Ashensigil, featuring a forged sigil emblem, editorial banner, Obsidian Craft website, and refreshed screenshots. All your data, favorites, and checklist remain intact.',
+  },
 ];
 
 export function compareSemverSimple(a: string, b: string): number {
@@ -243,8 +253,8 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <span className="guide-modal-title-text">
                 {tr(
                   lang,
-                  `Novedades de Sanctuary Codex v${currentVersion}`,
-                  `What’s New in Sanctuary Codex v${currentVersion}`
+                  `Novedades de Ashensigil v${currentVersion}`,
+                  `What’s New in Ashensigil v${currentVersion}`
                 )}
               </span>
             </div>
@@ -471,7 +481,7 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
           <div className="modal-title-row guide-modal-title-row">
             <BookOpen size={18} className="icon-gold" style={{ flexShrink: 0 }} />
             <span className="guide-modal-title-text">
-              {tr(lang, 'Guía Interactiva de Sanctuary Codex', 'Sanctuary Codex Interactive Guide')}
+              {tr(lang, 'Guía Interactiva de Ashensigil', 'Ashensigil Interactive Guide')}
             </span>
             <span className="meta-badge gold guide-step-counter">
               {step + 1} / {chapters.length}
@@ -922,8 +932,8 @@ export const InteractiveGuideModal: React.FC<InteractiveGuideModalProps> = ({
               <p className="guide-lead">
                 {tr(
                   lang,
-                  'Sanctuary Codex está pensado para acompañarte siempre en segundo plano con consumo mínimo y traducción oficial al español.',
-                  'Sanctuary Codex is designed to run smoothly alongside Diablo IV with minimal overhead and official localization.'
+                  'Ashensigil está pensado para acompañarte siempre en segundo plano con consumo mínimo y traducción oficial al español.',
+                  'Ashensigil is designed to run smoothly alongside Diablo IV with minimal overhead and official localization.'
                 )}
               </p>
 

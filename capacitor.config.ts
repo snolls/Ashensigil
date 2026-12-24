@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.snolls.sanctuarycodex',
-  appName: 'Sanctuary Codex',
+  appName: 'Ashensigil',
   webDir: 'dist',
   backgroundColor: '#0b0b0c',
   plugins: {

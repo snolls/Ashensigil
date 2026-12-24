@@ -89,8 +89,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             <div className="update-floating-sub">
               {tr(
                 lang,
-                'Puedes seguir usando Sanctuary Codex con normalidad mientras se descarga.',
-                'You can keep using Sanctuary Codex normally while it downloads.'
+                'Puedes seguir usando Ashensigil con normalidad mientras se descarga.',
+                'You can keep using Ashensigil normally while it downloads.'
               )}
             </div>
           </>
@@ -108,8 +108,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   )
                 : tr(
                     lang,
-                    'Descarga verificada sin cerrar la app. Se aplicará automáticamente en silencio cuando cierres Sanctuary Codex, o reinicia 2 s para estrenarla ya.',
-                    'Download verified without closing the app. It will apply silently when you close Sanctuary Codex, or restart now (~2s).'
+                    'Descarga verificada sin cerrar la app. Se aplicará automáticamente en silencio cuando cierres Ashensigil, o reinicia 2 s para estrenarla ya.',
+                    'Download verified without closing the app. It will apply silently when you close Ashensigil, or restart now (~2s).'
                   )}
             </div>
             <div className="update-floating-actions">
@@ -159,26 +159,26 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                 {state.apkDownloadUrl ? (
                   lang === 'enus' ? (
                     <>
-                      A new version of <strong>Sanctuary Codex</strong> is available (current:{' '}
+                      A new version of <strong>Ashensigil</strong> is available (current:{' '}
                       <code>v{state.currentVersion}</code> → new: <code>v{state.availableVersion}</code>).
                       The updated APK will download and open the Android installer without losing your data.
                     </>
                   ) : (
                     <>
-                      Hay una nueva versión de <strong>Sanctuary Codex</strong> disponible (actual:{' '}
+                      Hay una nueva versión de <strong>Ashensigil</strong> disponible (actual:{' '}
                       <code>v{state.currentVersion}</code> → nueva: <code>v{state.availableVersion}</code>).
                       Se descargará el APK actualizado y se abrirá el instalador de Android para actualizar sin perder tus datos.
                     </>
                   )
                 ) : lang === 'enus' ? (
                   <>
-                    A new version of <strong>Sanctuary Codex</strong> is available (current:{' '}
+                    A new version of <strong>Ashensigil</strong> is available (current:{' '}
                     <code>v{state.currentVersion}</code> → new: <code>v{state.availableVersion}</code>).
                     It will download in the background with a progress bar without closing the app.
                   </>
                 ) : (
                   <>
-                    Hay una nueva versión de <strong>Sanctuary Codex</strong> disponible (actual:{' '}
+                    Hay una nueva versión de <strong>Ashensigil</strong> disponible (actual:{' '}
                     <code>v{state.currentVersion}</code> → nueva: <code>v{state.availableVersion}</code>).
                     Se descargará en segundo plano con barra de progreso sin cerrar la aplicación.
                   </>

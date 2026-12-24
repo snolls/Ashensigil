@@ -20,6 +20,9 @@
       nsExec::ExecToStack 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /T'
       Pop $0
       Pop $1
+      nsExec::ExecToStack 'taskkill /F /IM "Sanctuary Codex.exe" /T'
+      Pop $0
+      Pop $1
       Sleep 350
     ${EndIf}
   !macroend
@@ -31,6 +34,9 @@
   !macro customUnInstallCheck
     ${If} $R0 != 0
       nsExec::ExecToStack 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /T'
+      Pop $0
+      Pop $1
+      nsExec::ExecToStack 'taskkill /F /IM "Sanctuary Codex.exe" /T'
       Pop $0
       Pop $1
       Sleep 350
@@ -45,6 +51,9 @@
   !macro customUnInstallCheckCurrentUser
     ${If} $R0 != 0
       nsExec::ExecToStack 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /T'
+      Pop $0
+      Pop $1
+      nsExec::ExecToStack 'taskkill /F /IM "Sanctuary Codex.exe" /T'
       Pop $0
       Pop $1
       Sleep 350
@@ -69,7 +78,7 @@
         Abort
       ${EndIf}
 
-      !insertmacro MUI_HEADER_TEXT "Opciones de instalacion" "Elige los accesos directos que deseas crear para Sanctuary Codex."
+      !insertmacro MUI_HEADER_TEXT "Opciones de instalacion" "Elige los accesos directos que deseas crear para Ashensigil."
 
       nsDialogs::Create 1018
       Pop $DialogOptions
@@ -77,7 +86,7 @@
         Abort
       ${EndIf}
 
-      ${NSD_CreateLabel} 0 8u 100% 24u "Selecciona las opciones adicionales para completar la instalacion de Sanctuary Codex:"
+      ${NSD_CreateLabel} 0 8u 100% 24u "Selecciona las opciones adicionales para completar la instalacion de Ashensigil:"
       Pop $0
 
       ${NSD_CreateCheckbox} 10u 40u 90% 14u "Crear acceso directo en el Escritorio"

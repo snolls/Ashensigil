@@ -79,7 +79,7 @@ jobs:
           cp "$APK_SRC" "release-android/${APK_NAME}"
           SIZE_MB=$(awk "BEGIN {printf \"%.1f\", $(stat -c%s "release-android/${APK_NAME}") / 1048576}")
 
-          BASE_NOTES="Nueva versión de Sanctuary Codex para Android."
+          BASE_NOTES="Nueva versión de Ashensigil para Android."
           if [ -f "RELEASE_NOTES_ANDROID.md" ]; then
             BASE_NOTES=$(cat RELEASE_NOTES_ANDROID.md)
           elif [ -f "RELEASE_NOTES.md" ]; then
@@ -94,7 +94,7 @@ jobs:
           ### 📱 Instalación y actualización (Android 8.0+)
           1. Descarga **\`${APK_NAME}\`** (${SIZE_MB} MB) en la sección **Assets** de abajo.
           2. Abre el archivo \`.apk\` en tu móvil o tablet Android y pulsa **Instalar** (activa *"Instalar aplicaciones de orígenes desconocidos"* si Android lo solicita).
-          3. Si ya tienes Sanctuary Codex Android instalado, la app detectará **v${VER}** automáticamente sin mezclarse con las versiones de PC.
+          3. Si ya tienes Ashensigil Android instalado, la app detectará **v${VER}** automáticamente sin mezclarse con las versiones de PC.
           EOF
 
       - name: Publish GitHub Release (Android — does NOT hijack Desktop latest)
@@ -103,7 +103,7 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 && gh release delete "$RELEASE_TAG" --yes || true
           gh release create "$RELEASE_TAG" release-android/*.apk \
-            --title "Sanctuary Codex Android v${ANDROID_VER}" \
+            --title "Ashensigil Android v${ANDROID_VER}" \
             --notes-file release-android/GENERATED_NOTES.md \
             --latest=false
 

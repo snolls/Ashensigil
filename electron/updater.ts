@@ -152,7 +152,7 @@ export class AppUpdaterManager {
       try {
         if (Notification.isSupported()) {
           const n = new Notification({
-            title: `Sanctuary Codex v${info.version} listo`,
+            title: `Ashensigil v${info.version} listo`,
             body: 'Actualización completada en segundo plano. Se aplicará al cerrar la app o pulsa Reiniciar cuando quieras.',
           });
           n.show();

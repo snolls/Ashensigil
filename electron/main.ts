@@ -421,8 +421,8 @@ function createWindow(): void {
     show: false,
     backgroundColor: '#0b0b0c',
     title: app.isPackaged
-      ? 'Sanctuary Codex — Diablo 4 Builds & Tierlists'
-      : 'Sanctuary Codex [DEV] — Diablo 4 Builds & Tierlists',
+      ? 'Ashensigil — Diablo 4 Builds & Tierlists'
+      : 'Ashensigil [DEV] — Diablo 4 Builds & Tierlists',
     icon: appIcon.isEmpty() ? iconPath : appIcon,
     autoHideMenuBar: true,
     webPreferences: {
@@ -703,6 +703,12 @@ function registerIpcHandlers(): void {
 // Isolate dev profile & taskbar identity so local dev never touches the installed production app
 if (!app.isPackaged) {
   app.setPath('userData', path.join(app.getPath('appData'), 'Sanctuary-Codex-Dev'));
+} else {
+  const legacyUserData = path.join(app.getPath('appData'), 'Sanctuary Codex');
+  const newUserData = path.join(app.getPath('appData'), 'Ashensigil');
+  if (fs.existsSync(legacyUserData) && !fs.existsSync(newUserData)) {
+    app.setPath('userData', legacyUserData);
+  }
 }
 
 // Bind Windows Taskbar icon & jump-list cleanly to the installed appId
